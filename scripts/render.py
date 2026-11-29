@@ -687,11 +687,13 @@ def build(csv, out, rows, repo, note=None, inline_days=10):
         series[u] = {"d": [x.strftime("%d/%m/%y") for x in sub["date"]],
                      "a10": col("pct_above_10dma"), "a20": col("pct_above_20dma"),
                      "t2108": col("t2108"), "a50": col("pct_above_50dma"),
-                     "a150": col("pct_above_150dma"), "a200": col("pct_above_200dma"),
+                     "a150": col("pct_above_150dma"), "a200": col("pct_above_200dma"), "g50": col("pct_50dma_gt_200dma"),
                      "nifty": [None if pd.isna(v) else round(float(v), 0) for v in sub["nifty_close"]],
                      "net4": [None if pd.isna(v) else int(v) for v in sub["net_4pct"]],
                      "zweig": [i for i, (_, r) in enumerate(sub.iterrows()) if bool(r.get("zweig", False))],
                      "thr": [i for i, (_, r) in enumerate(sub.iterrows()) if bool(r.get("thrust", False))]}
+        _rc = {"Aggressive": "A", "Normal": "N", "Defensive": "D", "Stand aside": "S", "Recovery watch": "R"}
+        series[u]["reg"] = "".join(_rc.get(regime(r), "x") for _, r in sub.iterrows())
         if u in sizes:
             summary[u] = {"asof": last["date"].strftime("%Y-%m-%d"), "n": int(last["universe_count"]),
                           "regime": regime(last), "a50": last.get("pct_above_50dma"),
@@ -755,7 +757,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark"><title>Market Breadth</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#11161a;--bg:#11161a;--pnl:#171d23;--pnl2:#1d252c;--ink:#dfe6ea;--dim:#7d8d99;--rule:#2b353e;--acc:#4fa87a;--good:#3f9a63;--warn:#caa24f;--bad:#c2503c;--sans:"IBM Plex Sans",ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",var(--mono)}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#11161a;--bg:#11161a;--pnl:#171d23;--pnl2:#1d252c;--ink:#dfe6ea;--dim:#7d8d99;--rule:#2b353e;--acc:#4fa87a;--good:#3f9a63;--warn:#caa24f;--bad:#c2503c;--sans:"IBM Plex Sans",ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 var(--sans);
@@ -767,7 +769,7 @@ h1{font-size:17px;margin:0;display:inline;letter-spacing:.01em;font-weight:650}
 .as{color:var(--dim);font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;margin-left:9px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 12px;padding:5px;background:var(--pnl);
  border:1px solid var(--rule);border-radius:9px}
-.tb{flex:1;text-align:center;padding:8px 10px;border:1px solid transparent;background:transparent;cursor:pointer;font-size:13px;
+.tb{flex:1;text-align:center;white-space:nowrap;padding:8px 6px;border:1px solid transparent;background:transparent;cursor:pointer;font-size:13px;
  font-weight:600;border-radius:6px;color:var(--dim);white-space:nowrap;transition:background .12s,color .12s}
 .tb:hover:not([aria-selected=true]){color:var(--ink);background:var(--pnl2)}
 .tb[aria-selected=true]{background:var(--acc);color:#07140d;border-color:var(--acc);font-weight:700;
@@ -805,17 +807,17 @@ select{border:1px solid var(--rule);background:var(--pnl);color:var(--ink);paddi
 /* table */
 .tw{overflow:auto;max-height:72vh;border:1px solid var(--rule);border-radius:3px;background:var(--pnl)}
 table{border-collapse:separate;border-spacing:0;width:100%;
- font:11px var(--mono);font-variant-numeric:tabular-nums}
+ font:10.5px var(--mono);font-variant-numeric:tabular-nums}
 thead th{position:sticky;background:#0d1216;color:var(--ink);z-index:2}
 tr.grp th{top:0;font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;
  padding:3px 4px;color:var(--dim);border-bottom:1px solid var(--rule)}
 tr.col th{top:19px;font-size:12px;font-weight:600;padding:3px 4px;text-align:right;white-space:nowrap;color:#9fb0bc}
 th.gs,td.gs{border-left:2px solid var(--rule)}
-td{padding:2px 4px;text-align:right;white-space:nowrap;border-bottom:1px solid #202931;color:#c3ced6;font-weight:400}
+td{padding:2px 3px;text-align:right;white-space:nowrap;border-bottom:1px solid #202931;color:#c3ced6;font-weight:400}
 td.nb{color:var(--ink);font-weight:400}
 .tvb{font-size:13px;padding:4px 11px;border:1px solid #2c6b45;background:#132a1e;color:#6fd39a;border-radius:3px;cursor:pointer;font-weight:600;margin:0 4px 6px 0}
 .tvb:hover{background:#183a26}
-td.nar,th.nar{max-width:38px}
+td.nar,th.nar{max-width:none}
 td.d,th.d{text-align:left;position:sticky;left:0;background:var(--pnl);z-index:1;color:var(--ink);
  border-right:2px solid var(--rule);font-weight:600;padding-left:7px}
 th.d{background:#0d1216;z-index:4}
@@ -838,6 +840,19 @@ svg{display:block;width:100%}
 .cf{height:100%;border-radius:2px}
 .cv{font:11px var(--mono);width:46px;text-align:right;flex-shrink:0;color:var(--ink)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:9px}
+.gridh{display:grid;grid-template-columns:repeat(auto-fit,minmax(540px,1fr));gap:9px}
+.cr2{display:grid;grid-template-columns:96px minmax(60px,150px) 38px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:3px}
+.cr2 .cn{width:auto}.cr2 .ct{max-width:none}
+.hs{display:flex;height:16px;gap:0;border-radius:2px;overflow:hidden;cursor:crosshair}
+.hs i{flex:1;min-width:0}
+.hs i.hi,.hm .hc.hi{box-shadow:inset 0 0 0 1.5px #f4f7f9}
+.hd{font:11px var(--mono);text-align:right}
+.hhead{display:grid;grid-template-columns:96px minmax(60px,150px) 38px minmax(0,1fr) 44px;gap:8px;font-size:11px;color:var(--dim);margin-bottom:4px}
+.ftip{position:fixed;pointer-events:none;z-index:60;background:#0b0f12;border:1px solid #3a4650;border-radius:5px;padding:6px 9px;font:12px/1.45 var(--sans);color:var(--ink);opacity:0;max-width:300px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.ftip .fd{font-weight:700;margin-bottom:3px;color:#fff}
+.ftip .fr{display:flex;justify-content:space-between;gap:12px}.ftip .fr i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.mrg{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}@media(max-width:760px){.mrg{grid-template-columns:1fr}}
+.mrg h5{margin:0;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
 /* regime timeline */
 .rt{display:flex;height:26px;border-radius:2px;overflow:hidden;border:1px solid var(--rule)}
 .rt div{position:relative}
@@ -855,7 +870,7 @@ table.runs td.n{text-align:right;color:var(--dim)}
 .si span{color:var(--dim);font-size:12px}
 /* guide */
 .gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:9px;align-items:start}
-.gs{border:1px solid var(--rule);background:var(--pnl);border-radius:3px;padding:11px 13px}
+div.gs{border:1px solid var(--rule);background:var(--pnl);border-radius:3px;padding:11px 13px}
 .gs table.two{width:100%}
 .gs h4{margin:0 0 7px;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:650}
 .gs dl{margin:0;font-size:13px;line-height:1.6}
@@ -866,7 +881,8 @@ table.runs td.n{text-align:right;color:var(--dim)}
 .gs table td{color:#aab8c2;font-weight:400;padding:3px 6px;border-bottom:1px solid #202931;text-align:left;
  vertical-align:top;word-break:break-word;overflow-wrap:anywhere;white-space:normal}
 .gs table td:first-child{color:var(--ink);width:34%}
-.gs table.two td:last-child{text-align:right;font-family:var(--mono);color:var(--ink);width:26%;white-space:nowrap}
+.gs table.two td:last-child{text-align:right;font-family:var(--mono);color:var(--ink);width:40%;white-space:normal}
+.gs table td{white-space:normal}
 .note{border-left:2px solid var(--acc);padding:7px 11px;background:#141c19;font-size:13px;line-height:1.6;
  color:#c3ced6;margin:9px 0}
 /* overlay */
@@ -1003,7 +1019,7 @@ footer{margin-top:9px;color:var(--dim);font-size:12.5px;line-height:1.55}
 .orow{display:grid;grid-template-columns:34px 84px 34px 1fr;gap:5px;align-items:baseline;padding:3px 0;border-bottom:1px solid var(--rule);font-size:12.5px}
 .obadge{font-size:9px;font-weight:700;letter-spacing:.03em;padding:1px 3px;border-radius:2px;text-align:center}
 .obadge.new{background:var(--acc);color:#08110c}.obadge.cont{background:var(--pnl2);color:var(--dim)}
-.osym{font-weight:700;color:var(--ink)}
+.osym{font-weight:700;color:var(--ink);font-size:12.5px;overflow-wrap:anywhere}
 .otag{font-weight:700;font-size:12.5px}
 .owhy{color:var(--dim);font-size:13px}
 .oexpr{display:block;color:var(--dim);font-size:11.5px;margin-top:3px;line-height:1.45;border-top:1px dotted var(--rule);padding-top:3px}
@@ -1028,9 +1044,35 @@ table.bt .pos{display:inline-block;padding:1px 8px;border-radius:9px;font-size:1
 /* ===== Today hybrid (status strip, decision card, tiles, signals, heatmap) ===== */
 .txstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:7px;overflow:hidden;margin-bottom:13px}
 .txst{background:var(--pnl);padding:8px 12px;min-width:0}
-.txst .k{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.txst .k{font-size:11.5px;letter-spacing:.03em;color:#a9b9c4;font-weight:600}
 .txst .v{font-family:var(--mono);font-size:19px;margin-top:3px;line-height:1.1}
-.txst .s{font-size:11px;color:var(--dim);margin-top:1px}
+.txst .s{font-size:12px;color:#93a3ae;margin-top:2px}
+.tvm{border:1px solid var(--rule);background:var(--pnl2);color:#cfd9df;border-radius:4px;font:600 11px var(--sans);padding:2px 6px;cursor:pointer;margin:4px 4px 0 0}
+.tvm:hover{border-color:var(--acc);color:#fff}
+.ref{color:var(--warn);cursor:pointer;font-size:12px;font-weight:600;border-bottom:1px dotted var(--warn);white-space:nowrap;margin-left:4px}
+.flash{outline:2px solid var(--warn);outline-offset:2px;transition:outline .3s}
+ul.blt{margin:6px 0 0;padding-left:18px;font-size:13px;color:#b4c2cb;line-height:1.5}ul.blt li{margin:2px 0}ul.blt b{color:#e6edf1}
+.dolist{margin:4px 0 0;padding-left:18px}.dolist li{margin:3px 0}
+.fcard{border:1px solid var(--rule);background:var(--pnl);border-radius:8px;padding:11px 14px;margin-bottom:14px}
+.fcard h3{margin:0 0 6px;font-size:14px}
+.fgrp{margin:8px 0 2px}.fgrp .ft{font-weight:700;font-size:13px;margin-right:6px}
+.uchip{display:inline-block;border:1px solid var(--rule);background:var(--pnl2);border-radius:12px;padding:1px 9px;font-size:12.5px;margin:2px 3px 2px 0;cursor:pointer}
+.uchip:hover{border-color:var(--acc)}
+.hm{display:grid;gap:1px;align-items:stretch;font-size:12px}
+.hm .hl{padding:0 8px 0 0;white-space:nowrap;color:#c9d4da;display:flex;align-items:center}
+.hm .hc{height:20px}
+.hm .hn{padding-left:8px;white-space:nowrap;font-weight:700;display:flex;align-items:center;font-size:11.5px}
+.hm .sep{grid-column:1/-1;height:6px}
+.hmx{position:relative;height:16px;font-size:11px;color:var(--dim);margin-top:3px}
+.twrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:10px}
+.tcard{border:1px solid var(--rule);background:var(--pnl);border-radius:6px;padding:8px 10px}
+.tcard .th{display:flex;justify-content:space-between;align-items:center;font-weight:650;font-size:13.5px}
+.tcard .tg{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:10px;color:#0c1410}
+.tcard .tv{font-family:var(--mono);font-size:11.5px;margin:3px 0 2px;display:flex;gap:9px;flex-wrap:wrap}
+.tleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin:4px 0 8px}
+.tleg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:9px}
+@media(max-width:760px){.rgrid{grid-template-columns:1fr}}
 .txst .v.up,.txup{color:#78cf9c}.txst .v.dn,.txdn{color:#e8897a}
 .txpill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12.5px;font-weight:700}
 @media(max-width:760px){.txstrip{grid-template-columns:repeat(2,1fr)}}
@@ -1139,6 +1181,7 @@ table.bt .pos{display:inline-block;padding:1px 8px;border-radius:9px;font-size:1
 
 <div class="pane" id="p-charts"></div>
 <div class="pane" id="p-sectors"></div>
+<div class="pane" id="p-trend"></div>
 <div class="pane" id="p-segments"></div>
 <div class="pane" id="p-regime"></div>
 <div class="pane" id="p-scanner"></div>
@@ -1177,16 +1220,16 @@ const bc=v=>clr(Math.max(0,Math.min(1,v/100)));
 const cellText=s=>{if(s==null)return "";return (s<0.28||s>0.74)?"#f0f4f6":"#14201a";};
 const fmt=(k,v)=>v==null?'':k==='nifty_close'?v.toLocaleString('en-IN',{maximumFractionDigits:0})
  :k==='hl_ratio'?v.toFixed(2):(k==='ratio_5d'||k==='ratio_10d')?v.toFixed(1)
- :k.startsWith('pct_')?v.toFixed(0):k==='nifty_chg_pct'?v.toFixed(2):v;
+ :(k.startsWith('pct_')||k==='t2108')?v.toFixed(0):k==='nifty_chg_pct'?v.toFixed(2):v;
 
 /* ---- chrome ---- */
 function usel(){const e=document.getElementById('usel');
  const list=(TAB==='sectors')?SECTS:SIZES;
  e.innerHTML=list.map(u=>`<div class="us" data-u="${u}" aria-selected="${u===U}">${u==='SEC_BANK'?'Bank Nifty':u==='SEC_IT'?'Nifty IT':(ULBL[u]||u)}</div>`).join('');
- e.style.display=(TAB==='today'||TAB==='trader'||TAB==='screen'||TAB==='segments'||TAB==='guide'||TAB==='reference'||TAB==='regime'||TAB==='sectors')?'none':'flex';
+ e.style.display=(TAB==='today'||TAB==='trader'||TAB==='screen'||TAB==='segments'||TAB==='guide'||TAB==='reference'||TAB==='regime'||TAB==='sectors'||TAB==='trend')?'none':'flex';
  e.querySelectorAll('.us').forEach(t=>t.onclick=()=>{U=t.dataset.u;usel();draw()})}
-const PRIMARY=[['today','Today'],['opps','Opportunities'],['trader','Trader'],['screen','Screen'],['sectors','Sectors'],['charts','Charts']];
-const MORE=[['table','Table'],['segments','Segments'],['regime','Regime'],['scanner','Scanner'],['guide','Guide'],['reference','Reference']];
+const PRIMARY=[['today','Today'],['opps','Opportunities'],['trader','Trader'],['screen','Screen'],['sectors','Sectors'],['trend','Trend'],['regime','Regime'],['charts','Charts'],['table','Table'],['segments','Segments'],['scanner','Scanner'],['guide','Guide'],['reference','Reference']];
+const MORE=[];
 function selectTab(k){TAB=k;
  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+TAB));
  document.querySelectorAll('.tb').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===k));
@@ -1195,14 +1238,8 @@ function selectTab(k){TAB=k;
 function tabs(){
  const prim=PRIMARY.map(([k,l])=>`<div class="tb" data-t="${k}" aria-selected="${k===TAB}">${l}</div>`).join('');
  const moreItems=MORE.map(([k,l])=>`<div class="mi" data-t="${k}">${l}</div>`).join('');
- document.getElementById('tabs').innerHTML=prim+
-  `<div class="moredd"><div class="tb" id="moreBtn" aria-selected="false">More \u25be</div>
-   <div class="mm" id="moreMenu">${moreItems}</div></div>`;
- document.querySelectorAll('.tb[data-t]').forEach(t=>t.onclick=()=>selectTab(t.dataset.t));
- const mb=document.getElementById('moreBtn'),mm=document.getElementById('moreMenu');
- mb.onclick=e=>{e.stopPropagation();mm.classList.toggle('on')};
- document.querySelectorAll('.mi').forEach(m=>m.onclick=()=>{mm.classList.remove('on');selectTab(m.dataset.t)});
- document.addEventListener('click',()=>mm.classList.remove('on'));}
+ document.getElementById('tabs').innerHTML=prim;
+ document.querySelectorAll('.tb[data-t]').forEach(t=>t.onclick=()=>selectTab(t.dataset.t));}
 
 /* ---- table pane ---- */
 /* ---- TradingView export (used across all tabs/subtabs) ---- */
@@ -1214,14 +1251,55 @@ function tvCopy(syms,label){
  else tvFallback(txt,done);
 }
 function tvFallback(txt,cb){const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(t);cb&&cb();}
+function tvMini(syms,label,txt){if(!syms||!syms.length)return '';const arr=JSON.stringify(syms);return `<button class="tvm" title="Copy ${syms.length} symbols in NSE: format, then paste into a TradingView watchlist" onclick='tvCopy(${arr},"${label}")'>&#128203; ${txt} ${syms.length} &rarr; TV</button>`;}
+function jumpTo(t,id){selectTab(t);setTimeout(()=>{const e=document.getElementById(id);if(e){e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1800)}},80);}
+function goU(u,t){U=u;selectTab(t||'table');}
+function compactFiring(s){const m=s.match(/^Signal firing \((.*)\): (.*)$/);if(!m)return esc(s);
+ const g={};m[1].split(', ').forEach(x=>{const mm=x.match(/^(.*?) in (.*)$/);if(mm)(g[mm[1]]=g[mm[1]]||[]).push(mm[2]);});
+ return 'Signals firing: '+Object.entries(g).map(([k,v])=>`<b>${esc(k)}</b> &times;${v.length}`).join(', ')+` <a class="ref" onclick="jumpTo('today','firing')">&#9432; which, why</a>`;}
+function doBullets(t){if(!t)return'';const ss=t.split(/(?<=\.)\s+(?=[A-Z])/).map(x=>x.trim()).filter(Boolean);
+ return `<ul class="dolist">${ss.map(x=>`<li>${compactFiring(x.replace(/\.$/,''))}</li>`).join('')}</ul>`;}
+function firingCard(){
+ const DEF={'BEAR DIV':{c:'#e8897a',t:'Bear divergence',b:['<b>Rule:</b> Nifty 50 close at a 20-day high, but this universe&rsquo;s % above 50 DMA is not at its own 20-day high','<b>Same Nifty price is used for every universe:</b> many flags = one price event, checked against each breadth series','<b>Meaning:</b> index rising on fewer stocks. Tighten stops; not a sell signal','<b>Source:</b> Table tab, Flags column. Click a chip to open that universe']},
+  'BULL DIV':{c:'#78cf9c',t:'Bull divergence',b:['<b>Rule:</b> Nifty 50 at a 20-day low, breadth not at its 20-day low','<b>Meaning:</b> selling is narrowing. The more reliable of the two divergences','<b>Source:</b> Table tab, Flags column']},
+  'THRUST':{c:'#6fc3d6',t:'Breadth thrust',b:['<b>Rule:</b> &ge;10% of the universe up 4% in a day and &ge;3&times; the down-4% count','<b>Meaning:</b> broad buying. Durable-low signature only when it shows up in All NSE','<b>Caveat:</b> sectors have 10 to 15 stocks, so a sector thrust can trigger on very few names']}};
+ const g={};[...new Set([...SIZES,...SECTS])].forEach(u=>{const d=DATA[u];if(!d||!d.rows[0])return;(d.rows[0][3]||[]).forEach(f=>{(g[f]=g[f]||[]).push(u)})});
+ const ks=Object.keys(g);
+ const body=ks.length?ks.map(k=>{const D=DEF[k]||{c:'#ccc',t:k,b:[]};
+  return `<div class="fgrp"><span class="ft" style="color:${D.c}">${D.t} &times;${g[k].length}</span>${[['Cap',g[k].filter(u=>!u.startsWith('SEC_'))],['Sector',g[k].filter(u=>u.startsWith('SEC_'))]].filter(x=>x[1].length).map(([l,a])=>`<div><span style="color:var(--dim);font-size:12px;display:inline-block;width:52px">${l} ${a.length}</span>${a.map(u=>`<span class="uchip" onclick="goU('${u}','table')">${esc(ULBL[u]||u)}</span>`).join('')}</div>`).join('')}
+   <ul class="blt">${D.b.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}).join(''):'<div class="cap">No flags firing on the latest session.</div>';
+ return `<div class="fcard" id="firing"><h3>Signals firing on the latest session <a class="ref" onclick="jumpTo('guide','g-flags')">&#9432; definitions</a></h3>${body}</div>`;}
+function ftipEl(){let t=document.getElementById('ftip');if(!t){t=document.createElement('div');t.id='ftip';t.className='ftip';document.body.appendChild(t);}return t;}
+function colTrack(root){if(!root)return;let last=null;
+ root.addEventListener('mouseover',e=>{const c=e.target.closest('[data-c]');if(!c||!root.contains(c))return;
+  const k=c.dataset.c,grp=c.closest('[data-tg]')||root;
+  if(last)last.forEach(x=>x.classList.remove('hi'));
+  last=[...grp.querySelectorAll('[data-c="'+k+'"]')];last.forEach(x=>x.classList.add('hi'));
+  const t=ftipEl();
+  t.innerHTML=`<div class="fd">${c.dataset.d||''}</div>`+last.map(x=>`<div class="fr"><span><i style="background:${x.style.background}"></i>${x.dataset.l||''}</span><b>${x.dataset.v||''}</b></div>`).join('');
+  t.style.opacity='1';});
+ root.addEventListener('mousemove',e=>{const t=ftipEl();const w=t.offsetWidth,h=t.offsetHeight;
+  let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-6)x=e.clientX-w-14;if(y+h>innerHeight-6)y=Math.max(6,innerHeight-h-6);
+  t.style.left=x+'px';t.style.top=y+'px';});
+ root.addEventListener('mouseleave',()=>{ftipEl().style.opacity='0';if(last)last.forEach(x=>x.classList.remove('hi'));last=null;});}
+let HP=126;
+const SKEY={pct_above_50dma:'a50',pct_above_200dma:'a200',pct_above_10dma:'a10',pct_above_20dma:'a20',pct_50dma_gt_200dma:'g50'};
+function histRow(u,lab,m,v,mk){const S=SER[u],sk=SKEY[m],arr=S&&S[sk];let cells='',dl='';
+ if(arr){const L=arr.length,st=Math.max(0,L-HP),step=Math.max(1,Math.ceil((L-st)/84));let j=0;
+  for(let i=st;i<L;i+=step){const ii=Math.min(L-1,i+step-1),x=arr[ii];
+   cells+=`<i data-c="${j++}" data-l="${lab}" data-d="${S.d[ii]}" data-v="${x==null?'--':Math.round(x)+'%'}" style="background:${x==null?'#222':bc(x)}"></i>`;}
+  const a0=arr[st];if(a0!=null&&v!=null){const dd=v-a0;dl=`<span class="hd" style="color:${dd>0?'#78cf9c':dd<0?'#e8897a':'var(--dim)'}">${dd>0?'+':''}${Math.round(dd)}</span>`;}}
+ return `<div class="cr2"><span class="cn">${lab}${mk||''}</span><div class="ct"><div class="cf" style="width:${v}%;background:${bc(v)}"></div></div><span class="cv">${v.toFixed(0)}%</span><div class="hs">${cells}</div>${dl||'<span></span>'}</div>`;}
+function histHead(){const lbl={63:'3M',126:'6M',250:'1Y'};return `<div class="hhead"><span></span><span>Today</span><span></span><span>History, oldest left (${lbl[HP]}) &middot; hover to track</span><span style="text-align:right">&Delta; ${lbl[HP]}</span></div>`;}
+function histCtl(fn){return `<div class="xstrip"><span class="sl">History window</span>${[[63,'3M'],[126,'6M'],[250,'1Y']].map(([n,l])=>`<button class="sb ${HP===n?'on':''}" onclick="HP=${n};${fn}()">${l}</button>`).join('')}<span style="color:var(--dim);font-size:12px">Bar = today &middot; strip = each session shaded on the same scale &middot; &Delta; = change over window</span></div>`;}
 function tvChip(syms,label){const arr=JSON.stringify(syms);return `<button class="tvb" onclick='tvCopy(${arr},"${label}")'>&#128203; ${label} (${syms.length}) &rarr; TradingView</button>`;}
 
 /* ---- screen ---- */
 /* ---- trader ---- */
 let SQTAB='squeeze';let XKIND='all';
-function gaugeBar(pct,label,inv){if(pct==null)return `<div class="bg"><div class="bl">${label}</div><div class="bt"><div class="bv" style="right:auto;left:6px;color:var(--dim)">n/a</div></div></div>`;
+function gaugeBar(pct,label,inv){if(pct==null)return `<div class="bg"><div class="blt">${label}</div><div class="bt"><div class="bv" style="right:auto;left:6px;color:var(--dim)">n/a</div></div></div>`;
  const col=inv?(pct>=80?'#c2503c':pct<=20?'#3f9a63':'#9c9a30'):(pct>=80?'#3f9a63':pct<=20?'#c2503c':'#9c9a30');
- return `<div class="bg"><div class="bl">${label}</div><div class="bt"><div class="bf" style="width:${pct}%;background:${col}"></div><div class="bv">${pct}%</div></div></div>`;}
+ return `<div class="bg"><div class="blt">${label}</div><div class="bt"><div class="bf" style="width:${pct}%;background:${col}"></div><div class="bv">${pct}%</div></div></div>`;}
 function traderPane(){const T=TRADER,el=document.getElementById('p-trader');
  if(!T||!T.index){el.innerHTML='<div class="card"><h3>Trader</h3><div class="cap">trader.json not found. Run trader.py in the pipeline after ingest. VIX and index-squeeze signals need index_ohlc.parquet; stock squeeze needs the OHLC-widened price store (one backfill re-run).</div></div>';return}
  const v=T.index.vix||{},ix=T.index.indices||[],fb=T.fno||{};
@@ -1361,7 +1439,7 @@ ${RSTYPE==='mans'?(mcell(x.mru)+mcell(x.mrs)+mcell(x.mrn)):(rcell(x.rsu)+rcell(x
   <td class="nb">${x.strict?'<span class="fl BULL">8/8</span>':'<span style="color:#9fb0bc">'+x.pc+'/8</span>'}</td>
   <td class="nb" style="text-align:left">${fwCell(x.s)}</td></tr>`).join('');
  const marketNote=A&&(A.regime==='Stand aside'||A.regime==='Defensive')
-  ?`<div class="note" style="border-color:#c2503c">Market regime is <b>${A.regime}</b>. O&rsquo;Neil, Minervini and Bonde all say the same thing: the best stock in a weak tape still fails. Treat this list as a watchlist, not a buy list, until the regime turns.</div>`
+  ?`<div class="note" style="border-color:#c2503c"><ul class="blt" style="margin:0"><li>Regime: <b>${A.regime}</b></li><li>Best stock in a weak tape still fails (O&rsquo;Neil, Minervini, Bonde)</li><li>Watchlist, not a buy list, until the regime turns</li></ul></div>`
   :`<div class="note">Market regime is <b>${A?A.regime:'?'}</b>. Names below pass a Stage-2 trend template. Cross-check each against liquidity and your own fundamentals before acting.</div>`;
  el.innerHTML=`
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
@@ -1415,7 +1493,7 @@ function bars(d){const r=d.rows[0];
  document.getElementById('bars').innerHTML=[['pct_above_10dma','% above 10 DMA'],
   ['pct_above_50dma','% above 50 DMA'],['pct_above_200dma','% above 200 DMA'],
   ['pct_extended_50dma','% extended, >15% above 50 DMA']].map(([k,l])=>{const v=gv(r,k);
-  if(v==null)return'';return`<div class="bg"><div class="bl">${l}</div><div class="bt">
+  if(v==null)return'';return`<div class="bg"><div class="blt">${l}</div><div class="bt">
   <div class="bf" style="width:${v}%;background:${k==='pct_extended_50dma'?'#c9a04a':bc(v)}"></div>
   <div class="bv">${v.toFixed(1)}%</div></div></div>`}).join('')}
 function obsP(d,el){const e=document.getElementById(el||'obs');
@@ -1430,7 +1508,7 @@ function body(d){document.querySelector('#t tbody').innerHTML=(N?d.rows.slice(0,
   const cl=[!j&&i?'gs':'',NARROW.has(k)?'nar':'',s==null?'nb':'',lk&&vv>0?'lk':''].filter(Boolean).join(' ');
   td.push(`<td class="${cl}" style="${s==null?'':'background:'+clr(s)+';color:'+cellText(s)}"${
    lk&&vv>0?` data-i="${r[ISO_]}" data-k="${lk}"`:''}>${fmt(k,vv)}</td>`)}));
- return`<tr><td class="d">${r[D_]} ${r[WD_]}</td><td class="fg">${
+ return`<tr><td class="d" title="${r[D_]} ${r[WD_]}">${String(r[WD_]).slice(0,2)} ${String(r[D_]).slice(0,5)}</td><td class="fg">${
   r[F_].map(f=>`<span class="fl ${f.split(' ')[0]}">${f}</span>`).join('')}</td>${td.join('')}</tr>`}).join('');
  document.querySelectorAll('td.lk').forEach(t=>t.onclick=()=>show(t.dataset.i,t.dataset.k))}
 
@@ -1479,7 +1557,7 @@ function chartPane(){const s0=SER[U],d=DATA[U];if(!s0)return;
  <div class="obs" id="obsC"></div>
  <div class="card"><h3>Breadth trend, ${d.label}<span style="float:right;color:${nowv>=50?'#5cc287':'#c2503c'};font-weight:700;font-size:23px">${nowv}</span></h3>
   <div class="metsel">${metUI}</div><div class="ressel">${resUI}</div>
-  <div class="chartbox"><svg viewBox="0 0 ${W} ${H+20}" preserveAspectRatio="none" style="height:200px">${bandsSvg}${t50}${tlines}${tlab}${tx}</svg></div>
+  <div class="chartbox" id="cb0" style="position:relative"><svg id="svg0" viewBox="0 0 ${W} ${H+20}" preserveAspectRatio="none" style="height:200px">${bandsSvg}${t50}${tlines}${tlab}${tx}<line id="ch0" x1="0" y1="0" x2="0" y2="${H}" stroke="#e8eef2" stroke-width="1" opacity="0"/></svg><div class="tip" id="tip0"></div></div>
   <div class="leg">${tleg}</div>
   ${tcomm}</div>
  <div class="card"><h3>Participation vs price, ${d.label}</h3>
@@ -1500,37 +1578,40 @@ function chartPane(){const s0=SER[U],d=DATA[U];if(!s0)return;
    <span class="lg-i"><b style="background:#e8d24a;width:8px;height:8px;border-radius:50%"></b>Zweig thrust</span>
    <span class="lg-i"><b style="background:#5cc287;width:8px;height:8px;border-radius:50%"></b>4% thrust</span>
   </div>
-  <div class="readnote"><b>How to read.</b> Bands mark regime zones (red below 30, amber 30 to 45, green above 60). Divergence is the signal: when gold (Nifty) rises while green (%&gt;50 DMA) falls, the index is carried by fewer stocks and the rally is fragile. When green rises while gold is flat or down, buying is building under the surface. <a class="jl" onclick="jump('guide')">how to read &rarr;</a> <a class="jl" onclick="jump('reference')">learn more (Stage Analysis, StockCharts) &rarr;</a></div></div>
+  <ul class="blt">
+   <li>Bands: red &lt;30 &middot; amber 30 to 45 &middot; green &gt;60</li>
+   <li>Gold (Nifty) up, green (% &gt;50 DMA) down = fewer stocks carrying the index, fragile</li>
+   <li>Green up, gold flat or down = buying building underneath</li>
+   <li>Hover to track &middot; <a class="jl" onclick="jump('guide')">Guide &rarr;</a> &middot; <a class="jl" onclick="jump('reference')">Reference &rarr;</a></li></ul></div>
  <div class="card"><h3>Net 4% movers</h3>
   <div class="chartbox" id="cb2" style="position:relative">
   <svg id="svg2" viewBox="0 0 ${W} 100" preserveAspectRatio="none" style="height:110px">
    <line x1="0" y1="50" x2="${W}" y2="50" stroke="#2b353e"/>${n4bars}
    <line id="ch2" x1="0" y1="0" x2="0" y2="100" stroke="#e8eef2" stroke-width="1" opacity="0"/></svg>
   <div class="tip" id="tip2"></div></div>
-  <div class="cap">Stocks up 4% minus stocks down 4%, each session. Clusters of tall green bars after a decline
-   are the thrust signature; sustained red under a flat index is distribution.</div></div>`;
+  <ul class="blt"><li>Bar = stocks up 4% minus stocks down 4%, each session</li><li>Tall green clusters after a decline = thrust signature</li><li>Sustained red under a flat index = distribution</li></ul></div>`;
  const sel=document.getElementById('chw');if(sel){sel.value=String(CHW);sel.onchange=e=>{CHW=+e.target.value;chartPane()}}
  wireTip('cb1','svg1','ch1','tip1',n,i=>[
    ['Date',s.d[i]],['% >50 DMA',fmtp(s.a50[i])],['T2108',fmtp(s.t2108[i])],
    ['% >200 DMA',fmtp(s.a200[i])],['Nifty',s.nifty[i]!=null?Math.round(s.nifty[i]).toLocaleString('en-IN'):'']]);
+ wireTip('cb0','svg0','ch0','tip0',rn,j=>[['Date',s.d[ridx[j]]],...selM.map(k=>[(FAM.find(x=>x[0]===k)||['',k])[1],fmtp((s[k]||[])[ridx[j]])])]);
  wireTip('cb2','svg2','ch2','tip2',n,i=>[['Date',s.d[i]],['Net 4%',(s.net4[i]>0?'+':'')+(s.net4[i]??'')]]);
  obsP(d,'obsC')}
 function toggleMet(k){if(CMETS.has(k)){if(CMETS.size>1)CMETS.delete(k);}else CMETS.add(k);chartPane();}
 function setRes(k){CRES=k;chartPane();}
 function fmtp(v){return v==null?'':v.toFixed(1)+'%'}
 function wireTip(box,svg,ch,tip,n,rowFn){
- const b=document.getElementById(box),sv=document.getElementById(svg),
-  cl=document.getElementById(ch),tp=document.getElementById(tip);
+ const b=document.getElementById(box),sv=document.getElementById(svg),cl=document.getElementById(ch);
  if(!b||!sv)return;
  b.onmousemove=e=>{const r=b.getBoundingClientRect();const fx=(e.clientX-r.left)/r.width;
   let i=Math.round(fx*(n-1));i=Math.max(0,Math.min(n-1,i));
   const vb=sv.viewBox.baseVal.width,x=i/(n-1)*vb;
-  cl.setAttribute('x1',x);cl.setAttribute('x2',x);cl.setAttribute('opacity','.5');
-  const rows=rowFn(i).filter(([k,v])=>v!=='');
-  tp.innerHTML=rows.map(([k,v])=>`<span class="tk">${k}</span> <span class="tv">${v}</span>`).join('<br>');
-  tp.style.opacity='1';const left=fx>0.6?fx*r.width-tp.offsetWidth-12:fx*r.width+12;
-  tp.style.left=Math.max(2,left)+'px';tp.style.top='6px';};
- b.onmouseleave=()=>{cl.setAttribute('opacity','0');tp.style.opacity='0';};}
+  if(cl){cl.setAttribute('x1',x);cl.setAttribute('x2',x);cl.setAttribute('opacity','.6');}
+  const rows=rowFn(i).filter(([k,v])=>v!==''&&v!=null);const t=ftipEl();
+  t.innerHTML=(rows.length?`<div class="fd">${rows[0][1]}</div>`:'')+rows.slice(1).map(([k,v])=>`<div class="fr"><span>${k}</span><b>${v}</b></div>`).join('');
+  t.style.opacity='1';const w=t.offsetWidth,h=t.offsetHeight;let px=e.clientX+14,py=e.clientY+14;
+  if(px+w>innerWidth-6)px=e.clientX-w-14;if(py+h>innerHeight-6)py=Math.max(6,innerHeight-h-6);t.style.left=px+'px';t.style.top=py+'px';};
+ b.onmouseleave=()=>{if(cl)cl.setAttribute('opacity','0');ftipEl().style.opacity='0';};}
 
 /* ---- sectors ---- */
 function sectorPane(){if(!SECTS.length){document.getElementById('p-sectors').innerHTML=
@@ -1543,8 +1624,7 @@ function sectorPane(){if(!SECTS.length){document.getElementById('p-sectors').inn
   if(sortSelf){R=rank.slice().sort((a,b)=>(gv(b.r,m)||0)-(gv(a.r,m)||0));}
   return R.map(x=>{const v=gv(x.r,m);if(v==null)return'';
   const mk=XMAP[x.u]?`<span class="xmk ${XMAP[x.u]}">${XMAP[x.u]==='up'?'\u25b2':'\u25bc'}</span>`:'';
-  return`<div class="cr"><span class="cn">${ULBL[x.u]}${mk}</span><div class="ct">
-  <div class="cf" style="width:${v}%;background:${bc(v)}"></div></div><span class="cv">${v.toFixed(0)}%</span></div>`}).join('');};
+  return histRow(x.u,ULBL[x.u],m,v,mk)}).join('');};
  const kindLbl={fast:'10\u00d720 fast',mid:'10\u00d750',slow:'50\u00d7200 slow'};
  const cf=(typeof XKIND==='undefined')?'all':XKIND;
  const cross=CROSS.filter(c=>cf==='all'||c.kind===cf);
@@ -1564,17 +1644,22 @@ function sectorPane(){if(!SECTS.length){document.getElementById('p-sectors').inn
  <div class="obs"><b>Key observations</b>${cbnobs.join('')}</div>
  <div class="tvsec"><span class="sl">Copy sector F&amp;O &rarr; TradingView</span>${SECTS.filter(u=>typeof FNOGRP!=='undefined'&&FNOGRP[u]).map(u=>tvChip(FNOGRP[u],ULBL[u]||u)).join(' ')||'<span style="color:var(--dim)">n/a</span>'}</div>
  ${strip}
- <div class="grid2">
-  <div class="card"><h3>% above 50 DMA, by sector</h3>${rows('pct_above_50dma')}
-   <div class="cap">Intermediate trend health. Sectors above 60 are participating; below 30 are being sold.</div></div>
-  <div class="card"><h3>% above 200 DMA, by sector</h3>${rows('pct_above_200dma')}
-   <div class="cap">Long-term structure. A sector strong here but weak on the 50 DMA is correcting inside an uptrend, which is where pullback entries live.</div></div></div>
- <div class="grid2" style="margin-top:9px">
-  <div class="card"><h3>% above 10 DMA, by sector: who is turning now</h3>${rows('pct_above_10dma','st')}
-   <div class="cap">Short-term momentum. Ranked the same way as the 50 DMA panel above, so a sector jumping up this list versus its 50 DMA rank is accelerating; slipping down is stalling. This is the earliest rotation tell.</div></div>
-  <div class="card"><h3>% above 20 DMA, by sector</h3>${rows('pct_above_20dma','st')}
-   <div class="cap">The bridge between the 10 and 50 DMA reads. A sector green on 10 and 20 but amber on 50 is in the first leg of a turn.</div></div></div>
- <div class="note">Rotation read: work down the four panels from short to long. A sector high on 10/20 DMA but low on 50/200 is turning up and worth a watch. A sector still high on 50/200 but fading on 10/20 is where distribution starts. The cleanest longs sit where all four align.</div>`}
+ ${histCtl('sectorPane')}
+ <div class="gridh">
+  <div class="card" data-tg><h3>% above 50 DMA &middot; intermediate trend</h3>${histHead()}${rows('pct_above_50dma')}
+   <ul class="blt"><li>&gt;60 participating &middot; &lt;30 being sold</li></ul></div>
+  <div class="card" data-tg><h3>% above 200 DMA &middot; long-term structure</h3>${histHead()}${rows('pct_above_200dma')}
+   <ul class="blt"><li>Strong here, weak on 50 DMA = correcting inside an uptrend (pullback entries)</li></ul></div>
+  <div class="card" data-tg><h3>% above 10 DMA &middot; who is turning now</h3>${histHead()}${rows('pct_above_10dma','st')}
+   <ul class="blt"><li>Earliest rotation tell</li><li>Rising up this list vs its 50 DMA rank = accelerating; slipping = stalling</li></ul></div>
+  <div class="card" data-tg><h3>% above 20 DMA &middot; bridge between 10 and 50</h3>${histHead()}${rows('pct_above_20dma','st')}
+   <ul class="blt"><li>Green on 10 and 20, amber on 50 = first leg of a turn</li></ul></div></div>
+ <div class="card"><h3>Rotation read</h3><ul class="blt">
+  <li>Work the four panels short to long</li>
+  <li>High on 10/20, low on 50/200 = turning up: watch</li>
+  <li>High on 50/200, fading on 10/20 = distribution starting</li>
+  <li>All four aligned = cleanest longs</li></ul></div>`;
+ document.querySelectorAll('#p-sectors .card[data-tg]').forEach(colTrack);}
 
 /* ---- compare ---- */
 function comparePane(){/* segments */
@@ -1588,15 +1673,45 @@ function comparePane(){/* segments */
  if(a!=null&&f!=null)o.push(`<span>Liquid F&amp;O basket vs full market on 50 DMA: ${f.toFixed(0)}% vs ${a.toFixed(0)}%, gap ${(f-a).toFixed(0)} pts</span>`);
  if(sm!=null&&n5!=null)o.push(`<span>Smallcap 250 vs Nifty 50: ${sm.toFixed(0)}% vs ${n5.toFixed(0)}%, ${sm>n5?'risk appetite broadening down the cap curve':'large caps holding better, defensive tilt'}</span>`);
  document.getElementById('p-segments').innerHTML=`<div class="obs"><b>Key observations</b>${o.join('')}</div><div class="tvsec"><span class="sl">Copy segment F&amp;O &rarr; TradingView</span>${SIZES.filter(u=>typeof FNOGRP!=='undefined'&&FNOGRP[u]).map(u=>tvChip(FNOGRP[u],(u==='SEC_BANK'?'Bank Nifty':u==='SEC_IT'?'Nifty IT':ULBL[u]||u))).join(' ')||'<span style="color:var(--dim)">n/a</span>'}</div>`+segStrip+
- `<div class="grid2">`+M.map(([k,l])=>`<div class="card"><h3>${l}</h3>`+
-  SIZES.map(u=>{const v=get(u,k);if(v==null)return'';
-   return`<div class="cr"><span class="cn">${ULBL[u]}</span><div class="ct">
-   <div class="cf" style="width:${v}%;background:${bc(v)}"></div></div><span class="cv">${v.toFixed(0)}%</span></div>`}).join('')
-  +`</div>`).join('')+`</div>`}
+ histCtl('comparePane')+`<div class="gridh">`+M.map(([k,l])=>`<div class="card" data-tg><h3>${l}</h3>${histHead()}`+
+  SIZES.map(u=>{const v=get(u,k);if(v==null)return'';return histRow(u,ULBL[u]||u,k,v)}).join('')
+  +`</div>`).join('')+`</div>`;
+ document.querySelectorAll('#p-segments .card[data-tg]').forEach(colTrack);}
 
 /* ---- regime timeline ---- */
 let RTW=520;  // regime timeline window; default 2 years
 function parseDMY(x){const p=x.split('/');return new Date(2000+ +p[2], +p[1]-1, +p[0]);}
+let RHP=126;
+function regHeat(){const host=document.getElementById('p-regime');if(!host)return;
+ const CODE={A:'Aggressive',N:'Normal',D:'Defensive',S:'Stand aside',R:'Recovery watch',x:'n/a'};
+ const M=SER.ALL;if(!M||!M.reg)return;
+ const caps=['ALL','NIFTY50','MIDCAP150','SMALLCAP250'].filter(u=>SER[u]);
+ const lastA=u=>{const a=SER[u].a50;for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return -1};
+ const secs=SECTS.filter(u=>SER[u]&&SER[u].reg).sort((a,b)=>lastA(b)-lastA(a));
+ const dmy=s=>{const[d,m,y]=s.split('/');return new Date(2000+ +y,m-1,+d)};
+ let idx=[];const n=M.d.length;
+ if(RHP<=126){for(let i=Math.max(0,n-RHP);i<n;i++)idx.push(i);}
+ else{const st=Math.max(0,n-RHP);for(let i=st;i<n;i++){const a=dmy(M.d[i]),b=i+1<n?dmy(M.d[i+1]):null;if(!b||b.getDay()<a.getDay()||(b-a)>4*864e5)idx.push(i);}}
+ const dates=idx.map(i=>M.d[i]);
+ const row=u=>{const S=SER[u],mp={};S.d.forEach((d,i)=>mp[d]=S.reg[i]);
+  const lb=esc(u==='SEC_BANK'?'Bank':u==='SEC_IT'?'IT':(ULBL[u]||u));
+  const cells=dates.map((d,j)=>{const c=mp[d]||'x';return `<div class="hc" data-c="${j}" data-l="${lb}" data-d="${d}" data-v="${CODE[c]}" style="background:${RCOL[CODE[c]]}"></div>`}).join('');
+  const cur=CODE[mp[dates[dates.length-1]]||'x'];
+  return `<div class="hl" style="cursor:pointer" onclick="goU('${u}','table')">${esc(u==='SEC_BANK'?'Bank':u==='SEC_IT'?'IT':(ULBL[u]||u))}</div>${cells}<div class="hn" style="color:${RCOL[cur]}">${cur}</div>`};
+ // month ticks
+ let ticks='',last='';dates.forEach((d,i)=>{const l=dmy(d).toLocaleDateString('en-GB',{month:'short'});if(l!==last){ticks+=`<span style="position:absolute;left:${(i/dates.length*100).toFixed(1)}%">${l}</span>`;last=l;}});
+ // changes in last 5 sessions
+ const chg=[...caps,...secs].filter(u=>{const r=SER[u].reg;return r.slice(-1)!==r.slice(-6,-5)}).map(u=>`${esc(ULBL[u]||u)} ${CODE[SER[u].reg.slice(-6,-5)]} &rarr; ${CODE[SER[u].reg.slice(-1)]}`);
+ const agg=[...secs].filter(u=>SER[u].reg.slice(-1)==='A').map(u=>esc(ULBL[u]||u));
+ const weak=[...secs].filter(u=>'SR'.includes(SER[u].reg.slice(-1))).map(u=>esc(ULBL[u]||u));
+ const html=`<div class="card" id="regheat"><h3>Regime by universe and sector &middot; daily
+  <span style="float:right;font-weight:400">${[[63,'3M'],[126,'6M'],[250,'12M (weekly)']].map(([v,l])=>`<span class="rchip${RHP===v?' on':''}" onclick="RHP=${v};regimePane()">${l}</span>`).join(' ')}</span></h3>
+  <ul class="blt" style="margin-bottom:8px"><li><b>Aggressive now:</b> ${agg.join(', ')||'none'}</li><li><b>Stand aside now:</b> ${weak.join(', ')||'none'}</li><li><b>Changed in last 5 sessions:</b> ${chg.join(' &middot; ')||'none'}</li></ul>
+  <div class="hm" style="grid-template-columns:110px repeat(${dates.length},minmax(0,1fr)) 110px">${caps.map(row).join('')}<div class="sep"></div>${secs.map(row).join('')}</div>
+  <div style="display:grid;grid-template-columns:110px 1fr 110px"><span></span><div class="hmx">${ticks}</div></div>
+  <div class="rl">${Object.keys(RCOL).filter(k=>k!=='n/a').map(k=>`<span><i style="background:${RCOL[k]}"></i>${k}</span>`).join('')}</div>
+  <ul class="blt"><li>Rows: cap segments on top, then sectors strongest to weakest by % above 50 DMA</li><li>6M daily reads best on a laptop; 12M switches to weekly (last session of each week)</li><li>Hover anywhere: tracker shows that day for every row; click a name to open its table <a class="ref" onclick="jumpTo('regime','regdefs')">&#9432; regime rules</a></li></ul></div>`;
+ host.insertAdjacentHTML('afterbegin',html);colTrack(document.getElementById('regheat'));}
 function regimePane(){const RC=RCOL;
  let R=RUNS;
  if(RTW){let acc=0;R=[];for(let i=RUNS.length-1;i>=0;i--){R.unshift(RUNS[i]);acc+=RUNS[i].n;if(acc>=RTW)break;}}
@@ -1606,7 +1721,7 @@ function regimePane(){const RC=RCOL;
  let ticks='',cum=0,lastLbl='';
  R.forEach(r=>{const dt=parseDMY(r.from);const lbl=dt.toLocaleDateString('en-GB',{month:'short',year:'2-digit'});
   const mid=(cum+r.n/2)/tot*100;
-  if(lbl!==lastLbl){ticks+=`<span style="position:absolute;left:${((cum)/tot*100).toFixed(1)}%;transform:translateX(-1px)">${lbl}</span>`;lastLbl=lbl;}
+  const mo=dt.getMonth();if(lbl!==lastLbl&&(tot<300||mo%3===0)){ticks+=`<span style="position:absolute;left:${((cum)/tot*100).toFixed(1)}%;transform:translateX(-1px)">${lbl}</span>`;lastLbl=lbl;}
   cum+=r.n;});
  const cur=RUNS[RUNS.length-1];
  const longest=RUNS.slice().sort((a,b)=>b.n-a.n)[0];
@@ -1623,10 +1738,65 @@ function regimePane(){const RC=RCOL;
  <div class="card"><h3>Regime timeline, All NSE, oldest left</h3><div class="rt">${bar}</div>
   <div class="rtx">${ticks}</div>
   <div class="rl">${Object.keys(RCOL).filter(k=>k!=='n/a').map(k=>`<span><i style="background:${RCOL[k]}"></i>${k}</span>`).join('')}</div>
-  <div class="cap">Each block is a continuous run at one regime, width proportional to length. Month labels below the bar.
-   Short alternating blocks: chopping market, signals unreliable. Long blocks: a trend worth positioning behind.</div></div>
- <div class="card"><h3>Recent regime runs</h3><table class="runs">${tbl}</table></div>`;
+  <ul class="blt"><li>Each block = one continuous run; width = length</li><li>Short alternating blocks = choppy market, signals unreliable</li><li>Long blocks = trend worth positioning behind</li></ul></div>
+ <div class="rgrid"><div class="card"><h3>Recent regime runs &middot; All NSE</h3><table class="runs">${tbl}</table></div>
+ <div class="card" id="regdefs"><h3>What each regime means &middot; how it is set</h3>
+  <ul class="blt">
+   <li><b>Inputs:</b> % of stocks above 50 DMA (<b>a50</b>) and 5-day up/down 4% ratio (<b>r5</b>)</li>
+   <li><b>Computed</b> daily, for each universe separately, same rule everywhere</li></ul>
+  <table class="runs" style="margin-top:8px"><tbody>
+   <tr><td style="color:${RC['Aggressive']};font-weight:700">Aggressive</td><td>a50 &ge; 58 and r5 &ge; 1.0</td><td>Full size, buy breakouts in leaders</td></tr>
+   <tr><td style="color:${RC['Normal']};font-weight:700">Normal</td><td>a50 45 to 58 (or &ge;58 with r5 &lt; 1)</td><td>Normal size, selective</td></tr>
+   <tr><td style="color:${RC['Defensive']};font-weight:700">Defensive</td><td>a50 25 to 45</td><td>Half size, tight stops, leaders only</td></tr>
+   <tr><td style="color:${RC['Stand aside']};font-weight:700">Stand aside</td><td>a50 &lt; 25</td><td>No new longs, protect capital</td></tr>
+   <tr><td style="color:${RC['Recovery watch']};font-weight:700">Recovery watch</td><td>a50 &lt; 12 and r5 &ge; 1.5</td><td>Scale in as thrust confirms</td></tr>
+  </tbody></table>
+  <ul class="blt"><li>Sectors hold 10 to 15 stocks: they flip often. Read runs, not single days</li><li>Bands are fixed, not percentiles: long amber stretches are real</li></ul></div></div>`;
+ regHeat();
  const sel=document.getElementById('rtw');if(sel){sel.value=String(RTW);sel.onchange=e=>{RTW=+e.target.value;regimePane()}}}
+
+/* ---- trend: 10/20/50/200 DMA overlays ---- */
+let TRG='sec',TRP=63,TSM=1;
+const TCOL={a10:'#9fd8ef',a20:'#4c9be8',a50:'#e0b040',a200:'#d0647a'};
+function stackTag(v){const[a,b,c,d]=[v.a10,v.a20,v.a50,v.a200];if([a,b,c,d].some(x=>x==null))return['n/a','#3a444d'];
+ const lt=c-d,st=(a+b)/2-c;
+ if(Math.min(a,b,c,d)>=70)return['Uptrend','#5cc287'];if(Math.max(a,b,c,d)<=25)return['Downtrend','#e07a63'];
+ if(lt>5)return st>-8?['Uptrend','#5cc287']:['Pulling back','#d8b04f'];
+ if(lt<-5)return st>8?['Turning up','#6fc3d6']:['Downtrend','#e07a63'];
+ return st>8?['Turning up','#6fc3d6']:st<-8?['Rolling over','#e0905a']:['Flat / coiled','#8d9aa3'];}
+function miniSVG(S,n,id){const W=270,H=112,L=S.d.length,st=Math.max(0,L-n),cnt=L-st;
+ const x=i=>((i-st)/(cnt-1||1))*W,y=v=>H-4-(v/100)*(H-8);
+ let g=[20,50,80].map(v=>`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v===50?'#45525c':'#262f37'}" stroke-dasharray="${v===50?'0':'2 3'}"/><text x="${W-2}" y="${y(v)-2}" fill="#6c7b86" font-size="9" text-anchor="end">${v}</text>`).join('');
+ const sm=(k,i)=>{if(!TSM)return S[k][i];let t=0,c=0;for(let j=Math.max(0,i-4);j<=i;j++){if(S[k][j]!=null){t+=S[k][j];c++}}return c?t/c:null};
+ const line=k=>{let p='';for(let i=st;i<L;i++){const v=sm(k,i);if(v==null)continue;p+=(p?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)}return `<path d="${p}" fill="none" stroke="${TCOL[k]}" stroke-width="${k==='a50'||k==='a200'?2.1:1.3}" stroke-opacity="${k==='a10'?0.75:1}"/>`};
+ return `<div class="chartbox" id="tb_${id}" style="position:relative"><svg id="ts_${id}" viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${g}${['a200','a50','a20','a10'].map(line).join('')}<line id="tc_${id}" x1="0" y1="0" x2="0" y2="${H}" stroke="#e8eef2" stroke-width="1" opacity="0"/></svg><div class="tip" id="tt_${id}"></div></div>`;}
+function trendPane(){const el=document.getElementById('p-trend');
+ const list=(TRG==='sec'?SECTS:SIZES).filter(u=>SER[u]);
+ const lastv=(S,k)=>{for(let i=S[k].length-1;i>=0;i--)if(S[k][i]!=null)return S[k][i];return null};
+ const cards=list.map(u=>{const S=SER[u],v={a10:lastv(S,'a10'),a20:lastv(S,'a20'),a50:lastv(S,'a50'),a200:lastv(S,'a200')};
+  const[tg,tc]=stackTag(v);const L=S.a50.length,p10=S.a50[L-11];const sl=(v.a50!=null&&p10!=null)?v.a50-p10:null;
+  return {u,v,tg,tc,sl,h:`<div class="tcard"><div class="th"><span style="cursor:pointer" onclick="goU('${u}','charts')">${esc(u==='SEC_BANK'?'Bank Nifty':u==='SEC_IT'?'Nifty IT':(ULBL[u]||u))}</span><span class="tg" style="background:${tc}">${tg}</span></div>
+   <div class="tv">${['a10','a20','a50','a200'].map(k=>`<span style="color:${TCOL[k]}">${k.slice(1)}: ${v[k]!=null?Math.round(v[k]):'--'}</span>`).join('')}<span style="color:${sl>0?'#78cf9c':sl<0?'#e8897a':'#8d9aa3'}">50d slope ${sl!=null?(sl>0?'+':'')+Math.round(sl)+' /10d':''}</span></div>
+   ${miniSVG(S,TRP,u)}</div>`}});
+ const ord={'Uptrend':0,'Turning up':1,'Flat / coiled':2,'Pulling back':3,'Rolling over':4,'Downtrend':5,'n/a':6};
+ cards.sort((a,b)=>ord[a.tg]-ord[b.tg]||(b.v.a50||0)-(a.v.a50||0));
+ const cnt={};cards.forEach(c=>cnt[c.tg]=(cnt[c.tg]||0)+1);
+ el.innerHTML=`<div class="card"><h3>Trend set-up &middot; % of stocks above 10 / 20 / 50 / 200 DMA
+  <span style="float:right;font-weight:400">${[['sec','Sectors'],['cap','Cap segments']].map(([k,l])=>`<span class="rchip${TRG===k?' on':''}" onclick="TRG='${k}';trendPane()">${l}</span>`).join(' ')} &nbsp; <span class="rchip${TSM?' on':''}" onclick="TSM=TSM?0:1;trendPane()">Smooth 5d</span> &nbsp; ${[[63,'3M'],[126,'6M'],[250,'1Y']].map(([n,l])=>`<span class="rchip${TRP===n?' on':''}" onclick="TRP=${n};trendPane()">${l}</span>`).join(' ')}</span></h3>
+  <div class="tleg">${[['a10','10 DMA (fastest)'],['a20','20 DMA'],['a50','50 DMA (regime)'],['a200','200 DMA (long trend)']].map(([k,l])=>`<span><i style="background:${TCOL[k]}"></i>${l}</span>`).join('')}</div>
+  <ul class="blt">
+   <li><b>Two tests:</b> trend = 50 vs 200 line &middot; momentum = average of 10 and 20 vs 50 line</li>
+   <li><b style="color:#5cc287">Uptrend</b>: 50 above 200; short lines not breaking below 50</li>
+   <li><b style="color:#6fc3d6">Turning up</b>: short lines rising through 50 while 50 is at or below 200. Early turn, Stage 1 to 2 watch</li>
+   <li><b style="color:#d8b04f">Pulling back</b>: 50 above 200, short lines dropped below 50. Dip inside an uptrend</li>
+   <li><b style="color:#e0905a">Rolling over</b> / <b style="color:#e07a63">Downtrend</b>: short lines below 50, 50 at or below 200</li>
+   <li><b style="color:#8d9aa3">Flat / coiled</b>: all lines bunched mid-range. Wait for the break</li>
+   <li>All lines &ge;70 = Uptrend; all &le;25 = Downtrend, whatever the order</li>
+   <li><b>Now:</b> ${Object.entries(cnt).map(([k,v])=>`${k} ${v}`).join(' &middot; ')}</li>
+   <li>Sorted by set-up, then strength &middot; hover a chart to track values &middot; click a name for its full chart</li></ul></div>
+  <div class="twrap">${cards.map(c=>c.h).join('')}</div>`;
+ list.forEach(u=>{const S=SER[u],L=S.d.length,st=Math.max(0,L-TRP),f=v=>v==null?'--':Math.round(v)+'%';
+  wireTip('tb_'+u,'ts_'+u,'tc_'+u,'tt_'+u,L-st,i=>[['Date',S.d[st+i]],['10 DMA',f(S.a10[st+i])],['20 DMA',f(S.a20[st+i])],['50 DMA',f(S.a50[st+i])],['200 DMA',f(S.a200[st+i])]]);});}
 
 /* ---- scanner ---- */
 function scannerPane(){const d=DATA[U],iso=d.rows[0][ISO_],L=LISTS[iso]&&LISTS[iso][U];
@@ -1645,12 +1815,13 @@ function scannerPane(){const d=DATA[U],iso=d.rows[0][ISO_],L=LISTS[iso]&&LISTS[i
  <div class="card"><h3>Momentum scanner, names appearing in three or more bullish screens</h3>
   ${hits.length?`<div style="margin-bottom:7px">${tvChip(hits.map(([s])=>s),'Scanner')}</div><div class="sc">${hits.map(([s,v])=>`<div class="si"><b>${s}</b><span>${v.t.join(' · ')}</span></div>`).join('')}</div>`
    :'<div class="cap">No names clear the filter today. That is itself information: momentum is not concentrating.</div>'}
-  <div class="cap"><b style="color:#aab8c2">How to use.</b> This is a starting list, not a buy list. A name here is moving hard and is
-   confirmed across several timeframes at once, which is where continuation is most likely. Weight 52-week highs and 20%-in-5-days
-   most heavily; they are the scarcest signals. Then check each name yourself for liquidity, whether the move is news-driven or
-   technical, and where the stop would sit. Names carrying the "ext" tag are already more than 15% above their 50 DMA, so entries
-   there carry higher drawdown risk. Cross-check against the Regime tab: this filter works in broad uptrends and produces
-   false positives in distribution.</div></div>`}
+  <div class="cap"><b style="color:#aab8c2">How to use</b><ul class="blt">
+   <li>Starting list, not a buy list</li>
+   <li>Each name is confirmed across several timeframes: where continuation is likeliest</li>
+   <li>Heaviest weight: 52-week highs and 20% in 5 days (scarcest signals)</li>
+   <li>Check yourself: liquidity, news vs technical move, stop placement</li>
+   <li><b>ext</b> tag = already &gt;15% above 50 DMA: higher drawdown risk</li>
+   <li>Works in broad uptrends; false positives in distribution <a class="ref" onclick="jump('regime')">&#9432; Regime</a></li></ul></div></div>`}
 
 /* ---- guide ---- */
 function verdict(A,greens,reds){
@@ -1698,30 +1869,27 @@ function narrativeRead(){
  const sc=(typeof DATA!=='undefined'&&DATA.SMALLCAP250)?gv(DATA.SMALLCAP250.rows[0],'pct_above_50dma'):null;
  // regime words
  const reg=A.regime||'Normal';
- // ---- build INVEST sentence ----
- let inv='';
- const trendWord=a10trend==='recovering'?'short-term breadth is recovering':a10trend==='rolling over'?'short-term breadth is rolling over':'short-term breadth is flat';
- inv=`Investing: regime <b>${reg}</b>. ${A.primary} at ${a50!=null?a50.toFixed(0):'--'}% above the 50 DMA, ${trendWord} (10 DMA ${a10!=null?a10.toFixed(0):'--'}%). Net 4% ${net4>0?'+':''}${net4}.`;
- if(sc!=null)inv+=` Small-caps ${sc.toFixed(0)}%${sc<45?', still the soft spot':''}.`;
- inv+=` Read: ${reg==='Aggressive'?'press exposure':reg==='Defensive'||reg==='Stand aside'?'stay defensive':'hold, be selective'}.`;
- // ---- build TRADE sentence ----
- let trd='';
+ const trendWord=a10trend||'flat';
+ const invB=[`Regime <b>${reg}</b>`,`${A.primary||prim}: ${a50!=null?a50.toFixed(0):'--'}% above 50 DMA`,`Short-term (10 DMA ${a10!=null?a10.toFixed(0):'--'}%): ${trendWord}`,`Net 4% movers: ${net4>0?'+':''}${net4}`];
+ if(sc!=null)invB.push(`Small-caps ${sc.toFixed(0)}%${sc<45?' (soft spot)':''}`);
+ invB.push(`<b>Read:</b> ${reg==='Aggressive'?'press exposure':reg==='Defensive'||reg==='Stand aside'?'stay defensive':'hold, be selective'}`);
  const vixWord=v.ivrank==null?'':v.ivrank<=20?'options very cheap':v.ivrank<=35?'options cheap':v.ivrank>=70?'options rich':'vol mid-range';
- const fired=(T.fno&&T.fno.fired)||[];
+ const fired=(T.fno&&T.fno.fired)||[];const trdB=[];
  if(v.level!=null){
-  const nsg={squeeze:' (coiled, range tight)',expansion:' (range already wide)',normal:' (average range)'}[nifty.state]||'';
-  trd=`Trading: India VIX ${v.level} (IV Rank ${v.ivrank}), ${vixWord}. Nifty ${nifty.state||'--'}${nsg}.`;
+  const nsg={squeeze:'coiled, tight range',expansion:'range already wide',normal:'average range'}[nifty.state]||'';
+  trdB.push(`India VIX ${v.level} &middot; IV rank ${v.ivrank} &middot; ${vixWord}`);
+  trdB.push(`Nifty: ${nifty.state||'--'}${nsg?' ('+nsg+')':''}`);
   const cheapCoil=v.ivrank!=null&&v.ivrank<=35&&nifty.state==='squeeze';
-  if(cheapCoil&&a10trend==='recovering')trd+=` Cheap vol + coil + firming breadth: expansion setup leaning up. Favour owning optionality over selling premium.`;
-  else if(cheapCoil)trd+=` Cheap vol + coil: expansion setup loading. Own optionality.`;
-  else if(v.ivrank>=70)trd+=` Rich vol: premium-selling favoured into strength.`;
-  if(v.exp_move_1w_pts)trd+=` Expected 1-week move \u00b1${v.exp_move_1w_pts} pts.`;
-  if(fired.length)trd+=` ${fired.length} squeeze fire${fired.length>1?'s':''} today (${fired.length} F&O stock${fired.length>1?'s':''} just broke a tight range).`;
+  if(cheapCoil&&a10trend==='recovering')trdB.push('<b>Set-up:</b> cheap vol + coil + firming breadth. Own optionality');
+  else if(cheapCoil)trdB.push('<b>Set-up:</b> cheap vol + coil. Own optionality');
+  else if(v.ivrank>=70)trdB.push('<b>Set-up:</b> rich vol. Sell premium into strength');
+  if(v.exp_move_1w_pts)trdB.push(`Expected 1-week move &plusmn;${v.exp_move_1w_pts} pts`);
+  if(fired.length)trdB.push(`Squeeze fires: ${fired.length} F&amp;O stock${fired.length>1?'s':''} broke a tight range`);
  }
- return `<div class="mread">
-   <div class="mr-line mr-inv">${inv}</div>
-   ${trd?`<div class="mr-line mr-trd">${trd}</div>`:''}
-   <div class="mr-cap">Auto-generated read, ${g.asof||''}. Research context, not advice. <a class="jl" onclick="jump('today')">full dashboard &rarr;</a></div>
+ return `<div class="mread"><div class="mrg">
+   <div><h5>Investing</h5><ul class="blt">${invB.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   ${trdB.length?`<div><h5>Trading</h5><ul class="blt">${trdB.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}</div>
+   <div class="mr-cap">Auto read &middot; ${g.asof||''} &middot; research, not advice &middot; <a class="jl" onclick="jump('today')">Today &rarr;</a></div>
  </div>`;
 }
 
@@ -1869,32 +2037,48 @@ function referencePane(){document.getElementById('p-reference').innerHTML=`
   <dt>Weinstein, the 30-week line</dt><dd>Stage analysis turns on the 30-week MA. <b>Now live</b> as the 150-day (30-week) bar in the DMA gauge, sitting between the 50 and 200 DMA reads as the intermediate stage gauge. A rising 30-week line with price above it is Stage 2 (advance); a falling one with price below is Stage 4 (decline).</dd></dl></div>`;}
 
 function guidePane(){document.getElementById('p-guide').innerHTML=`
- <div class="note"><b>Guide.</b> Part 1 explains each tab and its fields. Part 2 defines the concepts that apply across tabs. Use breadth at extremes, not in the middle: extremely bearish breadth reliably marks bottoms, extremely bullish breadth does not reliably mark tops.</div>
+ <div class="note"><ul class="blt" style="margin:0">
+  <li><b>Part 1:</b> what each tab shows &middot; <b>Part 2:</b> concepts used everywhere</li>
+  <li>Use breadth at extremes, not the middle</li>
+  <li>Very bearish breadth marks bottoms well; very bullish breadth marks tops poorly</li></ul></div>
 
  <div class="txsh"><h3>Part 1 &middot; How each tab reads</h3></div>
  <div class="gd">
   <div class="gs"><h4>Today</h4><table><tbody>
-   <tr><td>Status strip</td><td>Five-second glance: regime, ALL % above 50 DMA with 5-day change, India VIX, Nifty, 52-week highs vs lows.</td></tr>
-   <tr><td>What matters today</td><td>The decision card: a headline, the judgement points (Claude note), and a single Do line. Read this first.</td></tr>
-   <tr><td>Regime at a glance</td><td>Six core universes, % above 50 DMA (big), 5-day change, posture, and a band bar coloured by zone.</td></tr>
-   <tr><td>Signals</td><td>The five base-rate signals, whether each is firing, and its historical track record. Defined in Part 2.</td></tr>
-   <tr><td>Sector rotation</td><td>All 12 sectors shaded by % above 50 DMA, strongest to weakest. The washed-out cluster reads at a glance.</td></tr>
-   <tr><td>F&amp;O posture</td><td>Nifty / Bank Nifty lean, volatility, and the ranked long / short / fade names with TradingView copy.</td></tr>
+   <tr><td>Status strip</td><td>Regime &middot; All NSE % &gt;50 DMA &middot; VIX &middot; Nifty &middot; 52W highs/lows + TV copy</td></tr>
+   <tr><td>What matters</td><td>Headline &middot; Claude note &middot; Do bullets &middot; flip triggers. Read first</td></tr>
+   <tr><td>Signals firing</td><td>Flags by universe &middot; rule, meaning, source &middot; click to open</td></tr>
+   <tr><td>Regime tiles</td><td>6 core universes &middot; % &gt;50 DMA &middot; 5d change &middot; posture</td></tr>
+   <tr><td>Signals strip</td><td>5 base-rate signals &middot; firing or not &middot; track record</td></tr>
+   <tr><td>Sector heat</td><td>12 sectors by % &gt;50 DMA, strongest first</td></tr>
+   <tr><td>F&amp;O posture</td><td>Index lean &middot; vol &middot; ranked long/short/fade &middot; TV copy</td></tr>
   </tbody></table></div>
   <div class="gs"><h4>Opportunities</h4><table><tbody>
-   <tr><td>Longs / Shorts / Fades</td><td>Ranked single-stock F&amp;O ideas. Fades are mean-reversion after an expansion, counter-trend, capped lower.</td></tr>
-   <tr><td>Conviction tag</td><td>High / Med / Low is a ranking of setup quality (move &times; volume &times; trend), NOT a win-rate.</td></tr>
-   <tr><td>NEW / CONT</td><td>First appearance versus carried over from a prior session. Session selector reads back earlier days.</td></tr>
+   <tr><td>Long / Short / Fade</td><td>Ranked single-stock F&amp;O ideas &middot; fade = counter-trend, capped lower</td></tr>
+   <tr><td>Conviction</td><td>High / Med / Low = setup-quality rank. <b>Not a win-rate</b></td></tr>
+   <tr><td>NEW / CONT</td><td>First appearance vs carried over &middot; session selector for past days</td></tr>
   </tbody></table></div>
   <div class="gs"><h4>Trader</h4><table><tbody>
-   <tr><td>India VIX</td><td>Level, IV rank and IV percentile (where today sits in the last year), VRP, expected 1-week move.</td></tr>
-   <tr><td>Index state</td><td>Squeeze = coiled (tight range, expansion often follows); Expansion = already moving; Normal = average range.</td></tr>
-   <tr><td>Squeeze scan</td><td>Most coiled F&amp;O stocks by ATR percentile; squeeze fires = a coil just broke. &plusmn;8% events list news movers.</td></tr>
+   <tr><td>India VIX</td><td>Level &middot; IV rank &middot; IV percentile &middot; VRP &middot; 1-week move</td></tr>
+   <tr><td>Index state</td><td>Squeeze = coiled &middot; Expansion = moving &middot; Normal = average</td></tr>
+   <tr><td>Squeeze scan</td><td>Most coiled F&amp;O stocks &middot; fired = coil broke &middot; &plusmn;8% movers</td></tr>
   </tbody></table></div>
-  <div class="gs"><h4>Charts &amp; Screen</h4><table><tbody>
-   <tr><td>Charts</td><td>Breadth trend over time for any universe: the % above 10/20/40/50/150/200 DMA family, daily / weekly / monthly.</td></tr>
-   <tr><td>Screen</td><td>Stage-2 trend-template leaders ranked by relative strength (Rank or Mansfield, vs universe / sector / Nifty), with a playbook-overlap column and TradingView copy.</td></tr>
-   <tr><td>Stage</td><td>Weinstein: 2 advancing (buy), 1 basing, 3 topping, 4 declining (avoid or short).</td></tr>
+  <div class="gs"><h4>Screen &middot; Scanner</h4><table><tbody>
+   <tr><td>Screen</td><td>Stage-2 leaders ranked by RS &middot; playbook overlap &middot; TV copy</td></tr>
+   <tr><td>Stage</td><td>1 basing &middot; 2 advancing (buy) &middot; 3 topping &middot; 4 declining (avoid/short)</td></tr>
+   <tr><td>Scanner</td><td>Names in 3+ bullish screens &middot; a watchlist, not a buy list</td></tr>
+  </tbody></table></div>
+  <div class="gs"><h4>Sectors &middot; Segments</h4><table><tbody>
+   <tr><td>Bars</td><td>Today&rsquo;s % above 10/20/50/200 DMA</td></tr>
+   <tr><td>History strip</td><td>Same metric each session, 3M/6M/1Y &middot; hover to track</td></tr>
+   <tr><td>&Delta;</td><td>Change over the window</td></tr>
+   <tr><td>Crossovers</td><td>Recent 10&times;20, 10&times;50, 50&times;200 breadth crosses</td></tr>
+  </tbody></table></div>
+  <div class="gs"><h4>Trend &middot; Regime &middot; Charts</h4><table><tbody>
+   <tr><td>Trend</td><td>10/20/50/200 DMA lines per sector &middot; set-up tag</td></tr>
+   <tr><td>Regime</td><td>Daily regime heatmap by universe &middot; timeline &middot; runs &middot; rules</td></tr>
+   <tr><td>Charts</td><td>Breadth trend + participation vs price &middot; D/W/M &middot; tracker</td></tr>
+   <tr><td>Table</td><td>Every metric, every session &middot; click a count for its stock list</td></tr>
   </tbody></table></div>
  </div>
 
@@ -1965,7 +2149,7 @@ function guidePane(){document.getElementById('p-guide').innerHTML=`
   <tr><td>Seller capitulation</td><td>25%/quarter count very low</td></tr>
   <tr><td>Top warning</td><td>&gt;20 stocks up 50% in a month</td></tr>
  </tbody></table></div>
- <div class="gs"><h4>Flags</h4><table><tbody>
+ <div class="gs" id="g-flags"><h4>Flags</h4><table><tbody>
   <tr><td style="font-weight:700">ZWEIG</td><td>10-day advance ratio crosses 0.40 to 0.615 within 10 sessions. Rare, historically precedes major advances.</td></tr>
   <tr><td style="font-weight:700">THRUST</td><td>&ge;10% of universe up 4%, and &ge;3&times; the down-4% count. Durable-low signature after declines.</td></tr>
   <tr><td style="font-weight:700">BEAR DIV</td><td>Nifty 20-day high, % above 50 DMA not confirming. Raise stops, not a sell.</td></tr>
@@ -2065,6 +2249,8 @@ function briefHTML(){const B=BRIEF;if(!B||!B.asof)return'';
  const nif=(F.index||[]).find(x=>/nifty 50/i.test(x.label||''))||{};
  const allrow=(typeof DATA!=='undefined'&&DATA.ALL&&DATA.ALL.rows)?DATA.ALL.rows[0]:null;
  const hi52=allrow?gv(allrow,'new_52w_high'):null,lo52=allrow?gv(allrow,'new_52w_low'):null;
+ const prow=(typeof DATA!=='undefined'&&DATA.ALL&&DATA.ALL.rows[5])||null;
+ const L52=(allrow&&LISTS[allrow[6]]&&LISTS[allrow[6]].ALL)||{};
  const regCol=(typeof RCOL!=='undefined'&&RCOL[reg])||'#3a444d';
  const noNew=(reg==='Stand aside'||reg==='Defensive');
  const spot=allrow?gv(allrow,'nifty_close'):null,emp=V.exp_1w_pts;
@@ -2078,10 +2264,11 @@ function briefHTML(){const B=BRIEF;if(!B||!B.asof)return'';
  const d5=all.d5,d5c=d5>0?'up':d5<0?'dn':'';
  const strip=`<div class="txstrip">
   <div class="txst"><div class="k">Regime</div><div class="v"><span class="txpill" style="background:${regCol};color:#0c1410">${esc(reg)}</span></div><div class="s">${esc((A.size||'').split(',')[0]||'')}</div></div>
-  <div class="txst"><div class="k">ALL &gt;50 DMA</div><div class="v">${all.a50!=null?all.a50.toFixed(1)+'%':'--'}</div><div class="s ${d5c}">${d5!=null?(d5>0?'+':'')+d5.toFixed(1)+' in 5d':''}</div></div>
+  <div class="txst"><div class="k">All NSE &middot; % above 50 DMA</div><div class="v">${all.a50!=null?all.a50.toFixed(1)+'%':'--'}</div><div class="s ${d5c}">${d5!=null?(d5>0?'+':'')+d5.toFixed(1)+' in 5d':''}</div></div>
   <div class="txst"><div class="k">India VIX</div><div class="v">${vx.level??'--'}</div><div class="s">${vx.ivrank!=null?'IV rank '+vx.ivrank:''}</div></div>
   <div class="txst"><div class="k">Nifty 50</div><div class="v ${nif.ret1>0?'up':nif.ret1<0?'dn':''}">${nif.ret1!=null?(nif.ret1>0?'+':'')+nif.ret1+'%':'--'}</div><div class="s">${esc(nif.trend?('trend '+nif.trend):'')}${nrange?` &middot; 1wk ${nrange}`:''}</div></div>
-  <div class="txst"><div class="k">52wk Hi / Lo</div><div class="v">${hi52!=null?hi52:'--'} / ${lo52!=null?lo52:'--'}</div><div class="s ${hi52!=null&&lo52!=null?(lo52>hi52?'dn':'up'):''}">${hi52!=null&&lo52!=null?(lo52>hi52?'lows lead':'highs lead'):''}</div></div>
+  <div class="txst"><div class="k">52-week highs / lows &middot; All NSE${allrow?' ('+Number(allrow[2]).toLocaleString('en-IN')+' stocks)':''}</div><div class="v"><span class="txup">${hi52!=null?hi52:'--'}</span> / <span class="txdn">${lo52!=null?lo52:'--'}</span></div><div class="s">${hi52!=null&&lo52!=null?(lo52>hi52?'lows lead by '+(lo52-hi52):'highs lead by '+(hi52-lo52)):''}${prow?` &middot; 5d ago ${gv(prow,'new_52w_high')} / ${gv(prow,'new_52w_low')}`:''}</div>
+   <div>${tvMini(L52.hi52||[],'52W highs','Highs')}${tvMini(L52.lo52||[],'52W lows','Lows')}</div></div>
  </div>`;
  // ---- decision card ----
  const head=`${esc(reg)}. ${esc(B.headline?B.headline.charAt(0).toUpperCase()+B.headline.slice(1):'')}.`;
@@ -2091,7 +2278,7 @@ function briefHTML(){const B=BRIEF;if(!B||!B.asof)return'';
   <div class="eye">What matters today${(NOTE&&NOTE.points&&NOTE.points.length)?` &middot; Claude note ${esc(NOTE.asof||'')}${stale?' (older than data)':''}`:''}</div>
   <h2>${head}</h2>
   <ul class="txdl">${pts.map((p,i)=>`<li><span class="ic">${i+1}</span><span>${esc(p)}</span></li>`).join('')}</ul>
-  ${B.bottom?`<div class="txact"><span class="k">Do</span>${esc(B.bottom)}</div>`:''}
+  ${B.bottom?`<div class="txact"><span class="k">Do</span>${doBullets(B.bottom)}</div>`:''}
   ${((fl.bull&&fl.bull.length)||(fl.bear&&fl.bear.length))?`<div class="txflips"><span class="k">Flips if</span>${(fl.bull&&fl.bull[0])?`<span class="fup">&#9650; ${esc(fl.bull[0])}</span>`:''}${(fl.bear&&fl.bear[0])?`<span class="fdn">&#9660; ${esc(fl.bear[0])}</span>`:''}</div>`:''}
  </div>`;
  // ---- regime tiles ----
@@ -2108,7 +2295,7 @@ function briefHTML(){const B=BRIEF;if(!B||!B.asof)return'';
    <div class="br">${s.n?`n${s.n} &middot; <b>${s.med>0?'+':''}${s.med}%</b> &middot; ${s.hit}%`:'n/a'}</div></div>`).join('');
  const signals=`<div class="txsh"><h3>Signals &middot; base rate = events / +60d median Nifty / hit</h3><a class="jl" onclick="jump('guide')">How these work &rarr; Guide</a></div>
   <div class="txsig">${sigcards}</div>
-  <div class="txsignote">Firing now: ${firing.length?esc(firing.join(', ')):'none'}. Base rates count only when a signal actually fires; a sector or Next-50 washout flagged on the panel is context, not one of these five triggers.</div>`;
+  <ul class="blt"><li>Firing now: ${firing.length?esc(firing.join(', ')):'none'} <a class="ref" onclick="jumpTo('today','firing')">&#9432;</a></li><li>Base rates count only when a signal fires</li><li>Sector or Next-50 washouts are context, not one of these triggers</li></ul>`;
  // ---- sector heatmap ----
  const heat=`<div class="txsh"><h3>Sector rotation &middot; % above 50 DMA, strongest to weakest</h3><a class="jl" onclick="jump('sectors')">Sectors &rarr;</a></div>
   <div class="txheat">${(B.sectors||[]).map(r=>{const bd=txBand(r.a50);const dc=r.d5>0?'up':r.d5<0?'dn':'';
@@ -2122,11 +2309,11 @@ function briefHTML(){const B=BRIEF;if(!B||!B.asof)return'';
    ${nameRow('Fades',F.fades,F.n_fades)}
    ${F.squeeze&&F.squeeze.length?`<tr><td class="nk">Squeeze fired</td><td class="nv2" colspan="2">${F.squeeze.map(esc).join('; ')} <span style="color:var(--dim)">(coil just broke, a move may be starting)</span></td></tr>`:''}
   </tbody></table>
-  <div class="bnw">Conviction is a ranking of setup quality, not a win-rate. The NIFTY F&amp;O line is the mechanical lean; see <a class="jl" onclick="jump('guide')">Guide</a> for how it is derived.</div>
+  <ul class="blt"><li>Conviction = ranking of setup quality, not a win-rate</li><li>NIFTY F&amp;O line = mechanical lean <a class="ref" onclick="jump('guide')">&#9432; how it is built</a></li></ul>
   ${(()=>{const m={Aggressive:1.0,Normal:0.7,Defensive:0.4,'Stand aside':0,'Recovery watch':0.3}[reg];
    const mt=m==null?'--':'×'+m;
    const tail=m===0?'So no new directional risk today: stand aside or manage existing only.':m==null?'':`Today's starter size = conviction R &times; ${m}.`;
-   return `<div class="txsize"><b>Starter size</b> = conviction &times; regime. High / Med / Low = 1.0 / 0.6 / 0.3 R, where R is your fixed rupee risk per trade. Regime multiplier now (<b>${esc(reg)}</b>): <b>${mt}</b>. ${tail} Set R once and never exceed it.</div>`;})()}`;
+   return `<div class="txsize"><b>Starter size</b><ul class="blt"><li>Size = conviction &times; regime multiplier</li><li>High / Med / Low = 1.0 / 0.6 / 0.3 R (R = your fixed rupee risk per trade)</li><li>Multiplier now (<b>${esc(reg)}</b>): <b>${mt}</b>${tail?' &middot; '+tail.replace(/\.$/,''):''}</li><li>Set R once; never exceed it</li></ul></div>`;})()}`;
  // ---- details ----
  const details=`<details class="txdetails"><summary>Details: all universes, what the numbers say, and what flips the read</summary>
    <h4>All cap segments</h4>${briefTable(B.more||[])}
@@ -2139,6 +2326,7 @@ function briefHTML(){const B=BRIEF;if(!B||!B.asof)return'';
  ${strip}
  ${(typeof changesStrip==='function')?changesStrip():''}
  ${decide}
+ ${firingCard()}
  ${tiles}
  ${signals}
  ${txMeters(B)}
@@ -2169,6 +2357,7 @@ function draw(){const d=DATA[U];
  if(TAB==='regime'){regimePane();injectRead('p-regime');return;}
  if(TAB==='segments'){comparePane();injectRead('p-segments');return;}
  if(TAB==='sectors'){sectorPane();injectRead('p-sectors');return;}
+ if(TAB==='trend'){trendPane();return;}
  if(!d)return;
  if(TAB==='table'){pills(d);bars(d);obsP(d);body(d);}
  else if(TAB==='charts')chartPane();
