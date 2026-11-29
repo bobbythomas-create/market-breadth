@@ -79,4 +79,21 @@ Optional JSON `{"asof": "YYYY-MM-DD", "points": ["..."]}` written by Claude at `
 - Series BE, BZ, SM, ST, GB excluded (surveillance, SME, bond).
 - No liquidity or market-cap floor on ALL, by choice; use LIQUID or FNO for a liquid-only read.
 
+## Dashboard-embedded series (render.py, `SER[universe]`)
 
+Full 2019-present history per universe, embedded in the HTML so the page needs no fetch. Display only; nothing here is written back to the CSV.
+
+| Key | Source column | Used by |
+|---|---|---|
+| `d` | `date` as dd/mm/yy | all charts, trackers |
+| `a10`, `a20`, `a50`, `a150`, `a200` | `pct_above_{10,20,50,150,200}dma` | Charts, Trend tab, history strips |
+| `t2108` | `t2108` | Charts |
+| `g50` | `pct_50dma_gt_200dma` | Segments / Sectors "50 DMA above 200 DMA" history strip |
+| `reg` | one char per session from `regime(row)`: A Aggressive, N Normal, D Defensive, S Stand aside, R Recovery watch, x n/a | Regime heatmap |
+| `nifty`, `net4`, `zweig`, `thr` | `nifty_close`, `net_4pct`, flag indexes | Charts |
+
+**Regime rule** (`regime()` in render.py), per universe per session, using `a50` (% above 50 DMA) and `r5` (`ratio_5d`): Recovery watch if a50 < 12 and r5 ≥ 1.5; Stand aside if a50 < 25 (or < 12 without the upturn); Defensive 25 to 45; Normal ≥ 45; Aggressive if a50 ≥ 58 and r5 ≥ 1.0.
+
+**Divergence flags** (`add_divergence()` in ingest.py): `div_bearish` = Nifty 50 close at its 20-session high AND the universe's `pct_above_50dma` not at its own 20-session high; `div_bullish` is the mirror at lows. The price leg is the same Nifty close for every universe, so simultaneous flags across universes are one price event.
+
+**Trend set-up tag** (Trend tab, display only): trend = a50 − a200, momentum = mean(a10, a20) − a50. Uptrend (trend > 5, momentum > −8, or all four ≥ 70); Pulling back (trend > 5, momentum ≤ −8); Turning up (momentum > 8 with trend ≤ 5); Downtrend (trend < −5, momentum ≤ 8, or all four ≤ 25); Rolling over (|trend| ≤ 5, momentum < −8); Flat / coiled otherwise.

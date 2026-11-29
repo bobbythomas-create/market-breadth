@@ -64,7 +64,7 @@ Do not use the GitHub API tree endpoint for this; it rate-limits the sandbox. De
 python3 scripts/render.py --csv data/breadth_history.csv --out /mnt/user-data/outputs/breadth_dashboard.html --rows 250 --note /tmp/note.json
 ```
 
-**5. Publish** with the Artifact tool, action `publish`, `file_path` `/mnt/user-data/outputs/breadth_dashboard.html`, `url` = the published dashboard URL above (so the same page updates), title `Market Breadth`, favicon 📊. Do not also call present_files. Then give the chat reply (terse, per "Reading it"), which should not repeat the brief line by line: lead with the headline, the 2 to 3 things that matter, and the posture.
+**5. Publish** to the same page, never a new one: `get_artifact` (or `list_files`) on the published URL to read the live `version`, then `publish_files` with `slug` `777f32d7-6e87-4b7a-9424-bd8cb0c4f3c9`, `base_version` = that version, `files` = `[{"as":"index.html","path":"/mnt/user-data/outputs/breadth_dashboard.html"}]`, and a `label` of the data date. Then give the chat reply: terse bullets, not a repeat of the brief. Lead with the headline, the 2 to 3 things that matter, and the posture.
 
 Older snapshots beyond 10 sessions: `data/opportunities/YYYY-MM-DD.json` and `data/lists/YYYY-MM-DD.json` (90 sessions) stay in the repo. Fetch only the one day asked for, never the folder.
 
@@ -80,7 +80,7 @@ The mechanical brief (`summary.py`) already states the table, the numbers, the F
 - Cross-checks the rules skip: sector 150 vs 200 DMA structure (base vs Stage 4), thrusts in several segments but not ALL, rotation character (defensive leaders vs risk-on).
 - Context that changes the posture: an event (RBI, Fed, results, expiry) inside the expected-move window, a validation finding, stale data.
 
-Rules: never restate a number the brief already shows unless correcting it; never invent a level, price or catalyst; label inference as inference; no forecasts of specific index levels; frame as research. If nothing adds value, write one point saying the mechanical read stands. No em-dashes.
+Rules: each point is a terse bullet (one line, keyword-style, no prose, no sentence chains); never restate a number the brief already shows unless correcting it; never invent a level, price or catalyst; label inference as inference; no forecasts of specific index levels; frame as research. If nothing adds value, write one point saying the mechanical read stands. No em-dashes.
 
 ## Mode: render from upload
 
@@ -101,11 +101,22 @@ Deep history to 2019 was a one-time Kite backfill (now retired; credentials rota
 
 ## What the dashboard shows now
 
-- **Daily brief (top of the Today tab).** From `summary.json` plus the optional Claude note: a regime table (6 core universes with %>50 DMA, 5-day change, %>150, %>200 DMA, posture; a collapsible section with the other 4 cap segments and all 12 sectors), "What the numbers say" bullets, F&O posture, "What flips the read", and a Bottom line. Every cell comes from the CSV; nothing is typed by hand.
-- **Top action panel (server-rendered, on every tab).** An F&O-first action list (Nifty F&O, Bank Nifty F&O, stock F&O, and Nifty IT as context once backfilled, then rest) with a mechanical posture; then the breadth regime, the signal table with **2019-based forward-return base rates** (washout, washout+thrust, thrust, bear/bull divergence, each with its current firing state), a sector rotation strip, a one-line posture, terse observations, and a **Bottom line** synthesis (regime, the day-over-day breadth delta, and the high-conviction watchlist or the firing edge, framed as not an entry until a base-rate signal fires). The ten-second read.
-- **Opportunities tab.** Ranked long / short / fade ideas across the single-stock F&O universe, each with a conviction tag (High/Med/Low = a ranking, NOT a win-rate), a NEW/CONT flag, and a why line, plus an index block and TradingView copy buttons and a session selector for prior days. Fades are mean-reversion-after-expansion, counter-trend, capped lower.
-- **20 universes.** 8 cap (ALL, LIQUID, FNO, NIFTY50, NIFTYNEXT50, MIDCAP150, SMALLCAP250, NIFTY500) plus 12 sector (SEC_*). Bank Nifty (SEC_BANK) and Nifty IT (SEC_IT) are also in the top universe selector.
-- **Primary tabs:** Today, Opportunities, Trader, Charts. Under "More": Screen, Table, Sectors, Segments, Regime, Scanner, Guide, Reference. Sectors and Segments have per-group "copy F&O to TradingView" chips. The Charts tab has a 1M/3M/6M/1Y/2Y/All period selector and 30/45/60 band labels, plus a **Breadth trend** chart: multi-select across the 0-100 DMA family (%>10/20/40/50/150/200 DMA), a daily/weekly/monthly resolution toggle, full 2019-present history, value labels, a neutral-50 line, and an auto 3-point commentary, turning any universe's breadth into a trend rather than a table of numbers. The Reference tab carries the metric definitions, the India calibration, curated learning videos, and a Next-phase build backlog.
+- **Tabs: one strip of 13, no "More" menu.** Today, Opportunities, Trader, Screen, Sectors, Trend, Regime, Charts, Table, Segments, Scanner, Guide, Reference (redesigned Nov 2026).
+- **Today tab** (`briefHTML()` from `summary.json`, the Claude note, `trader.json`, `SIGNALS`), macro to micro:
+  - **Status strip:** regime; All NSE % above 50 DMA with 5-day change; India VIX; Nifty with the expected 1-week range; **52-week highs / lows labelled "All NSE (n stocks)"**, lead margin, the 5-session-ago reading, and **Highs / Lows → TV copy buttons** (`LISTS[date].ALL.hi52/lo52`).
+  - **"What changed"** chips (`changes.json`).
+  - **Decision card:** headline, Claude-note points, **Do line split into bullets** (`doBullets()`; the "Signal firing (...)" sentence is compacted to "bear divergence ×7, thrust ×1 ⓘ"), flip triggers.
+  - **Signals firing card** (`firingCard()`, id `firing`): every universe flagged on the latest row, split Cap vs Sector, chips open that universe's Table row; per flag type, rule / meaning / source bullets; ⓘ links to Guide `g-flags`.
+  - Regime tiles, signals strip, distance-to-trigger meters, sector heatmap, F&O posture with structure hints and starter-size bullets, collapsible Details.
+- **Top action panel (server-rendered).** F&O-first actions, base-rate signal table, sector strip, posture, bottom line. Shown on every tab except Today. `signal_panel()` returns this HTML and the `SIGNALS` list.
+- **Opportunities tab.** Ranked long / short / fade single-stock F&O ideas, conviction tag (a ranking, NOT a win-rate), NEW/CONT, why line, "Trade:" line, TradingView copy, session selector.
+- **Sectors and Segments tabs.** Each row = today's bar + a **history strip** (each session shaded on the same scale; 3M / 6M / 1Y; up to 84 cells, bucketed) + **Δ over the window** (`histRow()`, `histCtl()`, series keys a10/a20/a50/a200/g50). Crossover chips and per-group F&O → TradingView chips. Captions are bullets.
+- **Trend tab** (`trendPane()`): small multiples, one per sector (toggle: cap segments), lines for % above 10 / 20 / 50 / 200 DMA in fixed colours, 3M / 6M / 1Y, **"Smooth 5d" on by default** (sectors have 10 to 15 stocks; raw lines are unreadable). Set-up tag from two tests, trend = 50 vs 200 and momentum = mean(10, 20) vs 50: Uptrend, Turning up, Pulling back, Rolling over, Downtrend, Flat / coiled; all lines ≥70 = Uptrend, all ≤25 = Downtrend. Sorted by set-up, then strength.
+- **Regime tab:** (1) **regime heatmap** (`regHeat()`): rows = ALL, Nifty 50, Midcap 150, Smallcap 250, then 12 sectors strongest first; cells = daily regime from `SER[u].reg`; 3M / 6M daily (6M is the laptop default), 12M weekly; bullets for "Aggressive now", "Stand aside now", "changed in last 5 sessions". (2) All NSE regime timeline. (3) Recent runs beside a **regime rules table** (inputs a50 and r5, thresholds, action per regime).
+- **Charts tab.** Breadth trend (multi-select DMA family, D/W/M, 2019+), participation vs price, net 4% movers; how-to-read as bullets.
+- **Table tab.** Compact: dates as "Th 26/11" (full date on hover), T2108 at 0 decimals, 10.5px mono, about 16px rows; it still scrolls sideways a little at about 1,400px.
+- **Guide tab.** Part 1 = terse per-tab legend covering all 13 tabs; Part 2 = concepts, the signals-table columns, the Flags block (anchor `g-flags`). **Reference tab** = metric definitions, India calibration, learning videos, backlog.
+- **20 universes.** 8 cap (ALL, LIQUID, FNO, NIFTY50, NIFTYNEXT50, MIDCAP150, SMALLCAP250, NIFTY500) plus 12 sector (SEC_*). Bank Nifty and Nifty IT also sit in the universe selector.
 
 ## Reading it
 
@@ -118,6 +129,7 @@ Keep it terse: bullets or a short list, not prose. Anchor on:
 - **Net 4% movers**: a day above 10% of the universe up with a 3:1 ratio is a thrust, the signature of a durable low.
 - **Base rates** are the real probabilities and only count when a signal fires. Conviction tags on stocks are rankings, not win-rates. Say this plainly; never attach fake percentages.
 - **ALL vs NIFTY50/SMALLCAP gap** is usually the most tradeable observation.
+- **Divergence flags share one price.** Every universe's BEAR/BULL DIV is checked against the same Nifty 50 close (20-day extreme) and that universe's own %>50 DMA. So "bear divergence ×7" is one price event failing to confirm in 7 breadth series, not 7 independent signals. Say so; count cap and sector flags separately; do not miscount thrusts as divergences.
 
 Say what the numbers show, what would flip the read, and the mechanical posture. Do not predict specific levels. This is the user's private research tool, so a posture is fine; frame it as research, not advice.
 
@@ -135,6 +147,15 @@ Thresholds are measured on this store, not imported from US studies: 4% mover, 5
 
 Cells are shaded by **fixed absolute thresholds**, not percentiles. Percentage columns on fixed 0 to 100 bands; count columns as a share of that day's universe; bands differ per universe where distributions genuinely differ. Down-metrics inverted so red always reads bearish. A percentile scale was rejected: it repaints on every regime change and hides the exact thing the dashboard exists to show. Long stretches of amber are the truth, not a fault.
 
+## Dashboard build rules (apply to every change to render.py)
+
+- **Every chart gets a moving tracker.** Line charts: crosshair plus floating values box via `wireTip(box, svg, crosshair, tip, n, rowFn)` (uses the fixed `#ftip` box, never a tooltip clipped inside a card). Heatmaps and history strips: `colTrack(card)`; cells carry `data-c` (column), `data-l` (row label), `data-d` (date), `data-v` (value); hovering highlights that column in every row and lists them. No chart ships without one.
+- **No prose.** Captions, notes, how-to-read, guide entries, auto read: bullets or tables, one line each. Use `ul.blt` for bullets.
+- **No overflow.** After any layout change, render and check every tab at 1280 and 1100 px wide in headless Chrome: no element whose content is wider than its box, outside an intended scroll area.
+- **CSS gotchas already hit:** `--mono` must list real fallback fonts and never reference itself (a self-reference silently voids every mono font rule); do not reuse short class names across components (`.gs` was both a Guide card and a table group-start cell and inflated table rows; Guide cards are now `div.gs`; `.bl` is the Trader gauge label, so bullets use `.blt`).
+- **Cross-links:** use `jumpTo(tab, id)` for ⓘ markers that point to a definition elsewhere, and `goU(universe, tab)` to open a universe.
+- Commit `scripts/render.py` to the repo after any change. The nightly job and every refresh pull it from GitHub, so a local-only change is lost on the next run.
+
 ## Data integrity
 
 `ingest.py` writes `data/validation.txt` every run. Surface any non-empty finding before commentary. It checks advances+declines+unchanged vs universe count, duplicate date rows, byte-identical stale copies, universe size jumps over 10%, and missing Nifty close. Corporate actions are handled by chaining `close/prev_close`. The 200 DMA and 52-week stats are computed **per symbol on each symbol's own sessions**; a wide-panel rolling silently wiped them, since one NaN in the window nukes a strict `min_periods`, so never revert to a pivoted rolling.
@@ -143,7 +164,7 @@ Cells are shaded by **fixed absolute thresholds**, not percentiles. Percentage c
 
 ```
 scripts/ingest.py         download, adjust, compute breadth, validate; --backfill, --recompute, --index-backfill
-scripts/render.py         CSV + JSON side-files to one self-contained HTML
+scripts/render.py         CSV + JSON side-files to one self-contained HTML (all tabs, trackers, heatmaps)
 scripts/opportunities.py  F&O long/short/fade engine -> opportunities.json (+ dated snapshots)
 scripts/summary.py        Today-tab daily brief -> summary.json (+ data/summary/YYYY-MM-DD.json)
 scripts/screen.py         Stage-2 / RS longs -> stocks.json
@@ -155,4 +176,3 @@ references/               metric_definitions.md (all columns + JSON schemas), se
 ```
 
 Read `references/metric_definitions.md` before changing or explaining any metric. Do not redefine a metric from memory. The dashboard's Guide and Reference tabs carry the same definitions for the user; point them there rather than re-explaining.
-
