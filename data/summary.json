@@ -1,16 +1,16 @@
 {
- "asof": "2026-11-27",
- "prev_asof": "2026-11-26",
- "headline": "corrective, flat, not confirmed",
+ "asof": "2026-11-30",
+ "prev_asof": "2026-11-27",
+ "headline": "corrective, recovering, not confirmed",
  "core": [
   {
    "u": "ALL",
    "label": "All NSE",
-   "n": 2783,
-   "a50": 39.7,
-   "d5": -0.2,
-   "a150": 37.3,
-   "a200": 42.1,
+   "n": 2795,
+   "a50": 42.1,
+   "d5": 3.7,
+   "a150": 39.8,
+   "a200": 43.8,
    "posture": "Defensive",
    "band": "corrective"
   },
@@ -19,8 +19,8 @@
    "label": "Nifty 50",
    "n": 50,
    "a50": 84.0,
-   "d5": -4.0,
-   "a150": 72.0,
+   "d5": -2.0,
+   "a150": 74.0,
    "a200": 72.0,
    "posture": "Aggressive",
    "band": "broad"
@@ -29,21 +29,21 @@
    "u": "MIDCAP150",
    "label": "Midcap 150",
    "n": 149,
-   "a50": 56.8,
-   "d5": 0.7,
-   "a150": 43.2,
-   "a200": 42.6,
-   "posture": "Normal",
-   "band": "neutral"
+   "a50": 65.5,
+   "d5": 6.7,
+   "a150": 45.3,
+   "a200": 49.3,
+   "posture": "Aggressive",
+   "band": "broad"
   },
   {
    "u": "SMALLCAP250",
    "label": "Smallcap 250",
    "n": 246,
-   "a50": 45.3,
-   "d5": -0.0,
-   "a150": 40.9,
-   "a200": 43.1,
+   "a50": 46.5,
+   "d5": -0.4,
+   "a150": 42.6,
+   "a200": 44.4,
    "posture": "Normal",
    "band": "neutral"
   },
@@ -53,8 +53,8 @@
    "n": 14,
    "a50": 92.9,
    "d5": 0.0,
-   "a150": 85.7,
-   "a200": 78.6,
+   "a150": 92.9,
+   "a200": 92.9,
    "posture": "Aggressive",
    "band": "broad"
   },
@@ -62,10 +62,10 @@
    "u": "SEC_IT",
    "label": "IT",
    "n": 10,
-   "a50": 90.0,
-   "d5": 20.0,
-   "a150": 90.0,
-   "a200": 80.0,
+   "a50": 80.0,
+   "d5": 0.0,
+   "a150": 80.0,
+   "a200": 90.0,
    "posture": "Aggressive",
    "band": "broad"
   }
@@ -74,11 +74,11 @@
   {
    "u": "LIQUID",
    "label": "Liquid",
-   "n": 1318,
-   "a50": 46.9,
-   "d5": 0.5,
-   "a150": 43.1,
-   "a200": 49.0,
+   "n": 1385,
+   "a50": 48.1,
+   "d5": 3.7,
+   "a150": 45.3,
+   "a200": 50.2,
    "posture": "Normal",
    "band": "neutral"
   },
@@ -86,10 +86,10 @@
    "u": "FNO",
    "label": "F&O",
    "n": 218,
-   "a50": 70.0,
-   "d5": 0.9,
-   "a150": 55.3,
-   "a200": 54.4,
+   "a50": 75.1,
+   "d5": 5.0,
+   "a150": 57.6,
+   "a200": 58.5,
    "posture": "Aggressive",
    "band": "broad"
   },
@@ -97,10 +97,10 @@
    "u": "NIFTYNEXT50",
    "label": "Next 50",
    "n": 50,
-   "a50": 68.0,
-   "d5": 8.0,
-   "a150": 49.0,
-   "a200": 53.1,
+   "a50": 74.0,
+   "d5": 12.0,
+   "a150": 55.1,
+   "a200": 61.2,
    "posture": "Aggressive",
    "band": "broad"
   },
@@ -108,11 +108,11 @@
    "u": "NIFTY500",
    "label": "Nifty 500",
    "n": 495,
-   "a50": 55.0,
-   "d5": 0.6,
-   "a150": 45.6,
-   "a200": 46.9,
-   "posture": "Normal",
+   "a50": 58.8,
+   "d5": 2.8,
+   "a150": 47.9,
+   "a200": 50.4,
+   "posture": "Aggressive",
    "band": "neutral"
   }
  ],
@@ -121,9 +121,9 @@
    "u": "SEC_FMCG",
    "label": "FMCG",
    "n": 15,
-   "a50": 93.3,
-   "d5": 6.6,
-   "a150": 46.7,
+   "a50": 100.0,
+   "d5": 13.3,
+   "a150": 40.0,
    "a200": 40.0,
    "posture": "Aggressive",
    "band": "broad"
@@ -134,19 +134,19 @@
    "n": 14,
    "a50": 92.9,
    "d5": 0.0,
-   "a150": 85.7,
-   "a200": 78.6,
+   "a150": 92.9,
+   "a200": 92.9,
    "posture": "Aggressive",
    "band": "broad"
   },
   {
-   "u": "SEC_IT",
-   "label": "IT",
-   "n": 10,
+   "u": "SEC_PHARMA",
+   "label": "Pharma",
+   "n": 20,
    "a50": 90.0,
    "d5": 20.0,
-   "a150": 90.0,
-   "a200": 80.0,
+   "a150": 80.0,
+   "a200": 85.0,
    "posture": "Aggressive",
    "band": "broad"
   },
@@ -155,9 +155,9 @@
    "label": "Realty",
    "n": 10,
    "a50": 90.0,
-   "d5": 10.0,
-   "a150": 70.0,
-   "a200": 60.0,
+   "d5": 0.0,
+   "a150": 80.0,
+   "a200": 70.0,
    "posture": "Aggressive",
    "band": "broad"
   },
@@ -165,21 +165,32 @@
    "u": "SEC_FINSRV",
    "label": "Fin Services",
    "n": 20,
-   "a50": 75.0,
-   "d5": -5.0,
+   "a50": 85.0,
+   "d5": 5.0,
    "a150": 65.0,
    "a200": 65.0,
    "posture": "Aggressive",
    "band": "broad"
   },
   {
-   "u": "SEC_PHARMA",
-   "label": "Pharma",
-   "n": 20,
-   "a50": 75.0,
-   "d5": 10.0,
+   "u": "SEC_IT",
+   "label": "IT",
+   "n": 10,
+   "a50": 80.0,
+   "d5": 0.0,
    "a150": 80.0,
-   "a200": 85.0,
+   "a200": 90.0,
+   "posture": "Aggressive",
+   "band": "broad"
+  },
+  {
+   "u": "SEC_AUTO",
+   "label": "Auto",
+   "n": 15,
+   "a50": 73.3,
+   "d5": -6.7,
+   "a150": 60.0,
+   "a200": 66.7,
    "posture": "Aggressive",
    "band": "broad"
   },
@@ -188,33 +199,22 @@
    "label": "Infra",
    "n": 30,
    "a50": 73.3,
-   "d5": -6.7,
-   "a150": 53.3,
-   "a200": 56.7,
+   "d5": -3.4,
+   "a150": 56.7,
+   "a200": 63.3,
    "posture": "Aggressive",
-   "band": "broad"
-  },
-  {
-   "u": "SEC_AUTO",
-   "label": "Auto",
-   "n": 15,
-   "a50": 60.0,
-   "d5": -20.0,
-   "a150": 60.0,
-   "a200": 66.7,
-   "posture": "Normal",
    "band": "broad"
   },
   {
    "u": "SEC_PSE",
    "label": "PSE",
    "n": 20,
-   "a50": 55.0,
-   "d5": 5.0,
-   "a150": 35.0,
-   "a200": 25.0,
-   "posture": "Normal",
-   "band": "neutral"
+   "a50": 65.0,
+   "d5": 15.0,
+   "a150": 45.0,
+   "a200": 35.0,
+   "posture": "Aggressive",
+   "band": "broad"
   },
   {
    "u": "SEC_ENERGY",
@@ -222,8 +222,8 @@
    "n": 40,
    "a50": 45.0,
    "d5": 0.0,
-   "a150": 22.5,
-   "a200": 30.0,
+   "a150": 32.5,
+   "a200": 42.5,
    "posture": "Normal",
    "band": "neutral"
   },
@@ -242,20 +242,20 @@
    "u": "SEC_METAL",
    "label": "Metal",
    "n": 15,
-   "a50": 13.3,
-   "d5": -6.7,
-   "a150": 14.3,
+   "a50": 26.7,
+   "d5": 6.7,
+   "a150": 21.4,
    "a200": 14.3,
-   "posture": "Stand aside",
-   "band": "weak"
+   "posture": "Defensive",
+   "band": "corrective"
   }
  ],
  "numbers": [
-  "ALL %>50 DMA 39.9 to 39.7 in 5 sessions (-0.2). Band: corrective.",
-  "Narrow rally: Nifty 50 84.0 vs ALL 39.7, Smallcap 250 45.3 (gap -44.3 pts). Large caps carry the index; broad market lags.",
-  "Sectors: strongest FMCG 93.3, weakest Metal 13.3.",
-  "No base-rate signal firing (washout, thrust, divergence). Recent thrust: Nifty 50 (19 Nov), Bank (20 Nov), IT (26 Nov), Next 50 (19 Nov), not confirmed in ALL, so not a durable-low signature.",
-  "52-week highs vs lows (ALL): 54 vs 64, 5 sessions ago 77 vs 68. Crossed: lows now lead."
+  "ALL %>50 DMA 38.4 to 42.1 in 5 sessions (+3.7). Band: corrective.",
+  "Narrow rally: Nifty 50 84.0 vs ALL 42.1, Smallcap 250 46.5 (gap -41.9 pts). Large caps carry the index; broad market lags.",
+  "Sectors: strongest FMCG 100.0, weakest Metal 26.7.",
+  "Firing: bear divergence in All NSE, bear divergence in Nifty 50, thrust in Midcap 150, bear divergence in Smallcap 250, bear divergence in IT, thrust in Liquid, bear divergence in Liquid, thrust in F&O, bear divergence in F&O, thrust in Next 50, bear divergence in Nifty 500. Recent thrust: Bank (20 Nov), IT (26 Nov), not confirmed in ALL, so not a durable-low signature.",
+  "52-week highs vs lows (ALL): 140 vs 67, 5 sessions ago 100 vs 91."
  ],
  "fno": {
   "index": [
@@ -263,118 +263,121 @@
     "label": "Nifty 50",
     "trend": "mixed",
     "posture": "no clean trend, range / neutral",
-    "ret1": -1.07
+    "ret1": 2.12
    },
    {
     "label": "Bank Nifty",
     "trend": "up",
     "posture": "trend up, buy dips / bull structures",
-    "ret1": -0.78
+    "ret1": 2.77
    }
   ],
   "vol": {
-   "vix": 16.55,
-   "ivrank": 39.0,
-   "vrp_pctile": 27.0,
-   "exp_1w_pct": 2.33,
-   "exp_1w_pts": 597.0,
+   "vix": 16.16,
+   "ivrank": 37.0,
+   "vrp_pctile": 12.0,
+   "exp_1w_pct": 2.28,
+   "exp_1w_pts": 595.0,
    "hint": "Options fairly priced: pick structure by view, keep risk defined."
   },
   "longs": [
    {
-    "s": "SOLARINDS",
+    "s": "BOSCHLTD",
     "conv": "High",
     "state": "NEW"
    },
    {
-    "s": "ANGELONE",
+    "s": "ENRIN",
+    "conv": "High",
+    "state": "NEW"
+   },
+   {
+    "s": "OBEROIRLTY",
+    "conv": "High",
+    "state": "NEW"
+   },
+   {
+    "s": "FEDERALBNK",
     "conv": "High",
     "state": "CONT"
    },
    {
-    "s": "DATAPATTNS",
+    "s": "MOTHERSON",
     "conv": "High",
     "state": "NEW"
    },
    {
-    "s": "HAL",
-    "conv": "High",
-    "state": "NEW"
-   },
-   {
-    "s": "COFORGE",
-    "conv": "High",
-    "state": "CONT"
-   },
-   {
-    "s": "GLENMARK",
+    "s": "PHOENIXLTD",
     "conv": "High",
     "state": "CONT"
    }
   ],
   "shorts": [
    {
-    "s": "HYUNDAI",
+    "s": "TECHM",
     "conv": "High",
     "state": "NEW"
    },
    {
-    "s": "SWIGGY",
+    "s": "NAM-INDIA",
+    "conv": "High",
+    "state": "NEW"
+   },
+   {
+    "s": "KARURVYSYA",
+    "conv": "High",
+    "state": "NEW"
+   },
+   {
+    "s": "PIIND",
     "conv": "Med",
     "state": "CONT"
    },
    {
-    "s": "COCHINSHIP",
+    "s": "VEDL",
     "conv": "Med",
     "state": "CONT"
    },
    {
-    "s": "TMPV",
-    "conv": "Med",
-    "state": "CONT"
-   },
-   {
-    "s": "TATAPOWER",
-    "conv": "Med",
-    "state": "CONT"
-   },
-   {
-    "s": "CONCOR",
+    "s": "ONGC",
     "conv": "Med",
     "state": "CONT"
    }
   ],
   "fades": [
    {
-    "s": "APLAPOLLO",
+    "s": "TECHM",
     "conv": "High",
+    "state": "NEW"
+   },
+   {
+    "s": "APLAPOLLO",
+    "conv": "Med",
     "state": "CONT"
    },
    {
     "s": "MAXHEALTH",
     "conv": "Med",
-    "state": "NEW"
+    "state": "CONT"
    }
   ],
   "n_longs": 30,
-  "n_shorts": 19,
-  "n_fades": 2,
-  "squeeze": [
-   "1 F&O names broke their coil: UNIONBANK (up)"
-  ],
-  "opps_asof": "2026-11-27"
+  "n_shorts": 13,
+  "n_fades": 3,
+  "squeeze": [],
+  "opps_asof": "2026-11-30"
  },
  "flips": {
   "bull": [
-   "ALL %>50 DMA above 45 (now 39.7, needs +5.3)",
-   "Thrust day in ALL: >10% of universe up 4% at 3:1 (today 6.2%, 5.9:1)",
+   "ALL %>50 DMA above 45 (now 42.1, needs +2.9)",
+   "Thrust day in ALL: >10% of universe up 4% at 3:1 (today 8.2%, 3.8:1)",
    "Nifty 50 %>50 DMA reclaims 30 (now 84.0)"
   ],
   "bear": [
-   "ALL back under 30 (now 39.7, 9.7 pts cushion)",
-   "New lows retake new highs (now 54 vs 64)",
+   "ALL back under 30 (now 42.1, 12.1 pts cushion)",
+   "New lows retake new highs (now 140 vs 67)",
    "Washout (<12) then in play: bearish extremes carry the better base rate for bottoms"
   ]
  },
- "bottom": "Corrective regime (ALL 39.7, -0.2 in 5d). Large caps carrying a narrow tape. No base-rate signal: index lean follows the trend (mixed) until one fires. Stock-specific Stage-2 longs and Stage-4 shorts at small size. Options fairly priced: pick structure by view, keep risk defined."
+ "bottom": "Corrective regime (ALL 42.1, +3.7 in 5d). Large caps carrying a narrow tape. Signal firing (bear divergence in All NSE, bear divergence in Nifty 50, thrust in Midcap 150, bear divergence in Smallcap 250, bear divergence in IT, thrust in Liquid, bear divergence in Liquid, thrust in F&O, bear divergence in F&O, thrust in Next 50, bear divergence in Nifty 500): check its base rate on the panel before acting. Stock-specific Stage-2 longs and Stage-4 shorts at small size. Options fairly priced: pick structure by view, keep risk defined."
 }
