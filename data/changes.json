@@ -1,1 +1,1 @@
-{"asof":"2026-12-03","changes":[{"tag":"SCREEN","msg":"1 new Stage-2 names: HEALTHAXIS","book":"invest"},{"tag":"SQUEEZE FIRE","msg":"1 F&O names broke their coil: TORNTPHARM (up)","book":"trade"},{"tag":"EVENT","msg":"3 F&O names moved >|8%|: KAYNES +8.6%, FORTIS +8.3%, CROMPTON -8.6%","book":"trade"}],"quiet":false,"prev_asof":"2026-12-02"}
+{"asof":"2026-12-04","changes":[{"tag":"SQUEEZE FIRE","msg":"1 F&O names broke their coil: TORNTPHARM (up)","book":"trade"}],"quiet":false,"prev_asof":"2026-12-03"}
