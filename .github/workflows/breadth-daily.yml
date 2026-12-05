@@ -74,6 +74,9 @@ jobs:
       - name: Summary (Today-tab daily brief)
         run: python scripts/summary.py --data data || echo "summary skipped, render will compute it in-process"
 
+      - name: Index series (Charts-tab overlays)
+        run: python scripts/index_export.py --data data || echo "index_export skipped, Charts overlays will be empty"
+
       - name: Render
         run: python scripts/render.py --csv data/breadth_history.csv --out dashboard.html --rows 250
 
@@ -84,7 +87,7 @@ jobs:
 
       - name: Commit derived files + dashboard
         run: |
-          git add data/breadth_history.csv data/validation.txt data/lists data/stocks.json data/frameworks.json data/trader.json data/changes.json data/opportunities.json data/opportunities data/summary.json data/summary data/state_snapshot.json data/constituents.json dashboard.html
+          git add data/breadth_history.csv data/validation.txt data/lists data/stocks.json data/frameworks.json data/trader.json data/changes.json data/opportunities.json data/opportunities data/summary.json data/summary data/index_series.json data/state_snapshot.json data/constituents.json dashboard.html
           git add -f data/*.parquet || true
           git diff --staged --quiet || (git commit -m "breadth $(date -u +%Y-%m-%d)" && git push)
 

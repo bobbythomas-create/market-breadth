@@ -710,6 +710,14 @@ def build(csv, out, rows, repo, note=None, inline_days=10):
     brief = load_brief(_dd, df["date"].max().strftime("%Y-%m-%d"))
     notej = load_note(note)
     oppshist = load_opps_hist(_dd, inline_days)
+    idxser = {}
+    _ip = os.path.join(_dd, "index_series.json")
+    if os.path.exists(_ip):
+        try:
+            with open(_ip) as _f:
+                idxser = json.load(_f)
+        except Exception:
+            idxser = {}
     html = (TEMPLATE
             .replace("__BRIEF__", json.dumps(brief, separators=(",", ":")))
             .replace("__NOTE__", json.dumps(notej, separators=(",", ":")))
@@ -719,6 +727,7 @@ def build(csv, out, rows, repo, note=None, inline_days=10):
             .replace("__SIGNALS__", json.dumps(signals_list, separators=(",", ":")))
             .replace("__DATA__", json.dumps(payload, separators=(",", ":")))
             .replace("__SERIES__", json.dumps(series, separators=(",", ":")))
+            .replace("__IDX__", json.dumps(idxser, separators=(",", ":")))
             .replace("__RUNS__", json.dumps(runs, separators=(",", ":")))
             .replace("__GROUPS__", json.dumps([[gl, [[k, l, lk] for k, l, lk in cs]] for gl, cs in GROUPS]))
             .replace("__NARROW__", json.dumps(sorted(NARROW)))
@@ -993,6 +1002,14 @@ footer{margin-top:9px;color:var(--dim);font-size:12.5px;line-height:1.55}
 .tcomm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:9px;font-size:12px;color:var(--dim);line-height:1.5}
 .tcomm b{color:var(--acc);display:block;margin-bottom:2px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
 @media(max-width:820px){.tcomm{grid-template-columns:1fr}}
+.ctrlbar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-start;background:var(--pnl);border:1px solid var(--rule);border-radius:4px;padding:8px 12px;margin-bottom:9px}
+.cg{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cgl{font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.cgv{font-size:13px;color:var(--ink);font-weight:600}
+.cgv .hint{font-weight:400;color:var(--dim);font-size:11.5px;margin-left:5px}
+.ctrlbar .metsel,.ctrlbar .ressel{margin-bottom:0}
+.rnge{align-items:center;gap:5px}
+.rnge input[type=date]{background:var(--pnl2);border:1px solid var(--rule);color:var(--ink);border-radius:3px;padding:2px 6px;font:inherit;font-size:12px;color-scheme:dark}
 .metsel,.ressel{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}
 .mchip,.rchip{background:var(--pnl2);border:1px solid var(--rule);color:var(--dim);border-radius:3px;padding:2px 8px;font-size:12px;cursor:pointer}
 .mchip.on{color:var(--ink);background:var(--pnl);font-weight:600}
@@ -1198,14 +1215,16 @@ const KEYS=__KEYS__,KI={};__KEYS__.forEach((k,i)=>KI[k]=i);
 const DATA=__DATA__,SER=__SERIES__,RUNS=__RUNS__,GROUPS=__GROUPS__,NARROW=new Set(__NARROW__),
  LISTS=__LISTS__,SIZES=__SIZES__,SECTS=__SECTS__,ULBL=__ULBL__,REPO="__REPO__",ACTIONS=__ACTIONS__,REGSIZE=__REGSIZE__,CROSS=__CROSS__,SEGCROSS=__SEGCROSS__,STOCKS=__STOCKS__,OPPS=__OPPS__,FNOSET=__FNOSET__,FNOGRP=__FNOGRP__,FW=__FW__,TRADER=__TRADER__,CHANGES=__CHANGES__;
 const BRIEF=__BRIEF__,NOTE=__NOTE__,OPPSHIST=__OPPSHIST__,INLINEDAYS=__INLINEDAYS__,SIGNALS=__SIGNALS__;
+const IDX=__IDX__;const IDXMAP={};if(IDX&&IDX.d){IDX.d.forEach((ds,i)=>IDXMAP[ds]=i);}
 const LBL={up4:"up 4%+",dn4:"down 4%+",up10:"up 10%+",dn10:"down 10%+",hi52:"at a 52-week high",
  lo52:"at a 52-week low",up25:"up 25%+ in 21 sessions",dn25:"down 25%+ in 21 sessions",
  up25q:"up 25%+ in a quarter",dn25q:"down 25%+ in a quarter",up20_5d:"up 20%+ in 5 sessions",
  dn20_5d:"down 20%+ in 5 sessions",ext50:"more than 15% above its 50 DMA"};
-let U=SIZES[0]||SECTS[0],N=250,TAB="today",CHW=520;
+let U=SIZES[0]||SECTS[0],N=250,TAB="today",CHW=0;
 const RCOL={"Aggressive":"#2c8f57","Normal":"#5b8f3f","Defensive":"#9c7a30","Stand aside":"#8f3a2c","Recovery watch":"#3f7a8a","n/a":"#3a444d"};
 const D_=0,WD_=1,N_=2,F_=3,V_=4,C_=5,ISO_=6;
 let CMETS=new Set(['a50']),CRES='D';
+let COV=new Set((IDX&&IDX.order&&IDX.order.length)?[IDX.order[0]]:[]),CSCALE='rebase',CFROM='',CTO='';
 const gv=(r,k)=>{const i=KI[k];return i==null?null:r[V_][i]};
 const gc=(r,k)=>{const i=KI[k];return i==null?null:r[C_][i]};
 
@@ -1518,85 +1537,107 @@ function line(vals,w,h,lo,hi,col,fill){const n=vals.length;if(!n)return'';
  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
  return(fill?`<path d="${d} L ${w} ${h} L 0 ${h} Z" fill="${fill}"/>`:'')+
   `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.4"/>`}
+const PRESETS=[['1M',21],['3M',63],['6M',120],['1Y',250],['3Y',756],['All',0]];
+const OVPAL={NIFTY50:'#d8b34a',BANKNIFTY:'#e0884a',NIFTYNEXT50:'#c98bd8',MIDCAP150:'#49b0c0',NIFTY500:'#9aa7b2',SMALLCAP250:'#7bd0a0',NIFTYIT:'#d86a6a'};
+function dnum(ds){const p=ds.split('/');return (2000+ +p[2])*10000+(+p[1])*100+(+p[0]);}
 function chartPane(){const s0=SER[U],d=DATA[U];if(!s0)return;
- const W=1000,H=170;
- const tot=s0.d.length,st=CHW?Math.max(0,tot-CHW):0;
- const s={d:s0.d.slice(st),a10:(s0.a10||[]).slice(st),a20:(s0.a20||[]).slice(st),a50:s0.a50.slice(st),a150:(s0.a150||[]).slice(st),a200:s0.a200.slice(st),t2108:(s0.t2108||[]).slice(st),
-   nifty:s0.nifty.slice(st),net4:s0.net4.slice(st),
-   zweig:(s0.zweig||[]).filter(i=>i>=st).map(i=>i-st),thr:(s0.thr||[]).filter(i=>i>=st).map(i=>i-st)};
+ const W=1000,H=180;
+ const hasIdx=!!(IDX&&IDX.order&&IDX.order.length);
+ const tot=s0.d.length;
+ // window: custom date range overrides preset
+ let st,en;
+ if(CFROM||CTO){const lo=CFROM?+CFROM.replace(/-/g,''):0,hi=CTO?+CTO.replace(/-/g,''):99999999;
+  st=0;while(st<tot-1&&dnum(s0.d[st])<lo)st++;
+  en=tot-1;while(en>0&&dnum(s0.d[en])>hi)en--;
+  if(en<st){st=0;en=tot-1;}}
+ else{st=CHW?Math.max(0,tot-CHW):0;en=tot-1;}
+ const sl=a=>(a||[]).slice(st,en+1);
+ const s={d:s0.d.slice(st,en+1),a10:sl(s0.a10),a20:sl(s0.a20),a50:sl(s0.a50),a150:sl(s0.a150),a200:sl(s0.a200),t2108:sl(s0.t2108),net4:sl(s0.net4),
+   zweig:(s0.zweig||[]).filter(i=>i>=st&&i<=en).map(i=>i-st),thr:(s0.thr||[]).filter(i=>i>=st&&i<=en).map(i=>i-st)};
  const n=s.d.length;
- const nz=s.nifty.filter(v=>v!=null),nlo=Math.min(...nz)*0.99,nhi=Math.max(...nz)*1.01;
- const bands=[[0,15,'#3a1c17'],[15,30,'#41291c'],[30,45,'#3d3520'],[45,60,'#25341f'],[60,100,'#1b3a26']];
- const bandsSvg=bands.map(([a,b,c])=>`<rect x="0" y="${H-b/100*H}" width="${W}" height="${(b-a)/100*H}" fill="${c}" opacity=".55"/>`).join('');
- const bandLbl=[30,45,60].map(v=>{const y=(H-v/100*H).toFixed(1);return `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#5a6b77" stroke-width=".5" stroke-dasharray="4 4" opacity=".6"/><text x="4" y="${(+y-3).toFixed(1)}" fill="#9fb2be" font-size="11.5">${v}</text>`;}).join('');
- const gridx=[0,.25,.5,.75,1].map(f=>`<line x1="${f*W}" y1="0" x2="${f*W}" y2="${H}" stroke="#2b353e" stroke-width=".6"/>`).join('');
- const lbl=[0,.25,.5,.75,1].map(f=>`<text x="${f*W}" y="${H+13}" fill="#7d8d99" font-size="11.5" text-anchor="${f?f===1?'end':'middle':'start'}">${s.d[Math.round(f*(n-1))]}</text>`).join('');
- const n4max=Math.max(1,...s.net4.map(v=>Math.abs(v||0)));
- const n4bars=s.net4.map((v,i)=>{const x=i/n*W,bw=Math.max(1.2,W/n-0.6),hh=Math.abs(v||0)/n4max*46;
-  return`<rect x="${x.toFixed(1)}" y="${(v>=0?50-hh:50).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" fill="${v>=0?'#3f9a63':'#c2503c'}"/>`}).join('');
  const FAM=[['a10','%>10'],['a20','%>20'],['t2108','T2108'],['a50','%>50'],['a150','%>150 (30wk)'],['a200','%>200']];
  const PAL={a10:'#8bd0c0',a20:'#b98bd8',t2108:'#d8b34a',a50:'#5a8fd8',a150:'#e0884a',a200:'#6f9fd8'};
  function ridxOf(dates,res){if(res==='D')return dates.map((_,i)=>i);const last={},order=[];dates.forEach((ds,i)=>{const p=ds.split('/'),dt=new Date(2000+ +p[2],+p[1]-1,+p[0]);const key=res==='M'?p[2]+p[1]:(2000+ +p[2])+'-'+Math.floor((dt-new Date(dt.getFullYear(),0,1))/6048e5);if(!(key in last))order.push(key);last[key]=i;});return order.map(k=>last[k]);}
  const ridx=ridxOf(s.d,CRES),rn=ridx.length;
  const selM=FAM.map(x=>x[0]).filter(k=>CMETS.has(k));if(!selM.length)selM.push('a50');
  const prim=selM[0],MLBL=(FAM.find(x=>x[0]===prim)||['','%>50'])[1];
- let tlines='';selM.forEach(k=>{const arr=s[k]||[];const pts=ridx.map((i,j)=>`${(j/(rn-1)*W).toFixed(1)},${(H-(arr[i]||0)/100*H).toFixed(1)}`).join(' ');tlines+=`<polyline points="${pts}" fill="none" stroke="${PAL[k]}" stroke-width="1.8"/>`;});
- let tlab='';if(selM.length===1){const arr=s[prim]||[],step=Math.max(1,Math.floor(rn/9));for(let j=0;j<rn;j+=step){const i=ridx[j],x=(j/(rn-1)*W).toFixed(1),y=(H-(arr[i]||0)/100*H).toFixed(1);tlab+=`<circle cx="${x}" cy="${y}" r="2.3" fill="#cdd6dd"/><text x="${x}" y="${(+y-6).toFixed(1)}" fill="#aeb9c2" font-size="12" text-anchor="middle">${Math.round(arr[i]||0)}</text>`;}}
- const y50=(H-0.5*H).toFixed(1),t50=`<line x1="0" y1="${y50}" x2="${W}" y2="${y50}" stroke="#8090a0" stroke-width=".7" stroke-dasharray="5 4"/><text x="${W-4}" y="${(+y50-4).toFixed(1)}" fill="#aeb9c2" font-size="12" text-anchor="end">neutral 50</text>`;
- const tx=[0,.25,.5,.75,1].map(ff=>`<text x="${ff*W}" y="${H+13}" fill="#7d8d99" font-size="11.5" text-anchor="${ff?ff===1?'end':'middle':'start'}">${s.d[ridx[Math.round(ff*(rn-1))]]}</text>`).join('');
- const parr=s[prim]||[],nowv=Math.round(parr[ridx[rn-1]]||0),thi=Math.max(...ridx.map(i=>parr[i]||0)),thiJ=ridx.findIndex(i=>(parr[i]||0)===thi),tprior=Math.round(parr[ridx[Math.max(0,rn-6)]]||nowv),tdir=nowv>tprior+1?'rising':nowv<tprior-1?'falling':'flat';
- const tleg=selM.map(k=>{const arr=s[k]||[],v=Math.round(arr[ridx[rn-1]]||0),nm=(FAM.find(x=>x[0]===k)||['',''])[1];return `<span class="lg-i"><b style="background:${PAL[k]};height:3px"></b>${nm} ${v}</span>`;}).join('');
+ // regime bands + neutral line
+ const bands=[[0,15,'#3a1c17'],[15,30,'#41291c'],[30,45,'#3d3520'],[45,60,'#25341f'],[60,100,'#1b3a26']];
+ const bandsSvg=bands.map(([a,b,c])=>`<rect x="0" y="${H-b/100*H}" width="${W}" height="${(b-a)/100*H}" fill="${c}" opacity=".55"/>`).join('');
+ const y50=(H-0.5*H).toFixed(1),t50=`<line x1="0" y1="${y50}" x2="${W}" y2="${y50}" stroke="#8090a0" stroke-width=".7" stroke-dasharray="5 4"/><text x="6" y="${(+y50-4).toFixed(1)}" fill="#aeb9c2" font-size="11.5">50</text>`;
+ const ayLbl=[30,45,60].map(v=>{const y=(H-v/100*H).toFixed(1);return `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#5a6b77" stroke-width=".5" stroke-dasharray="4 4" opacity=".55"/><text x="6" y="${(+y-3).toFixed(1)}" fill="#8ea1ad" font-size="11">${v}</text>`;}).join('');
+ // breadth metric lines (left axis 0-100), solid
+ let tlines='';selM.forEach(k=>{const arr=s[k]||[];const pts=ridx.map((i,j)=>{const v=arr[i];return v==null?null:`${(j/(rn-1)*W).toFixed(1)},${(H-v/100*H).toFixed(1)}`;}).filter(Boolean).join(' ');tlines+=`<polyline points="${pts}" fill="none" stroke="${PAL[k]}" stroke-width="1.9"/>`;});
+ // index overlays (right axis), dashed
+ const ov=[...COV].filter(t=>hasIdx&&IDX.s[t]);
+ let ovlines='',ryAxis='',ovBaseNote='';const ovInfo={};
+ if(ov.length){
+  // align each overlay to this window by date lookup, then sample at ridx
+  const aligned={};ov.forEach(t=>{const full=IDX.s[t];aligned[t]=s.d.map(ds=>{const p=IDXMAP[ds];return p==null?null:full[p];});});
+  let rlo=Infinity,rhi=-Infinity;const plot={};
+  ov.forEach(t=>{const a=aligned[t];let base=null;for(let j=0;j<rn;j++){const v=a[ridx[j]];if(v!=null){base=v;break;}}
+   ovInfo[t]={base:base};
+   const vals=ridx.map(i=>{const v=a[i];if(v==null)return null;return CSCALE==='rebase'?(base?v/base*100:null):v;});
+   plot[t]=vals;vals.forEach(v=>{if(v!=null){if(v<rlo)rlo=v;if(v>rhi)rhi=v;}});});
+  if(rlo===Infinity){rlo=90;rhi=110;}
+  const pad=(rhi-rlo)*0.06||1;rlo-=pad;rhi+=pad;
+  const ry=v=>H-(v-rlo)/(rhi-rlo)*H;
+  ov.forEach(t=>{const vals=plot[t];const pts=vals.map((v,j)=>v==null?null:`${(j/(rn-1)*W).toFixed(1)},${ry(v).toFixed(1)}`).filter(Boolean).join(' ');ovlines+=`<polyline points="${pts}" fill="none" stroke="${OVPAL[t]||'#9aa7b2'}" stroke-width="1.6" stroke-dasharray="5 3"/>`;});
+  if(CSCALE==='rebase'){const y100=ry(100).toFixed(1);ovlines+=`<line x1="0" y1="${y100}" x2="${W}" y2="${y100}" stroke="#6b7a86" stroke-width=".6" stroke-dasharray="2 3" opacity=".7"/>`;}
+  // right axis ticks
+  const ticks=4;ryAxis=Array.from({length:ticks+1},(_,i)=>{const v=rlo+(rhi-rlo)*i/ticks,y=ry(v).toFixed(1);const lab=CSCALE==='rebase'?Math.round(v):(v>=1000?Math.round(v).toLocaleString('en-IN'):v.toFixed(0));return `<text x="${W-5}" y="${(+y+(i===0?-3:i===ticks?10:3)).toFixed(1)}" fill="#8ea1ad" font-size="11" text-anchor="end">${lab}</text>`;}).join('');
+  ovBaseNote=CSCALE==='rebase'?`<li>Indices dashed, rebased to 100 at window start (right axis). Breadth solid, 0 to 100 (left).</li>`
+   :`<li>Index dashed at raw price (right axis). Raw mode shows one index at a time.</li>`;
+ }
+ // x-axis date labels
+ const tx=[0,.25,.5,.75,1].map(ff=>`<text x="${(ff*W).toFixed(1)}" y="${H+14}" fill="#7d8d99" font-size="11.5" text-anchor="${ff?ff===1?'end':'middle':'start'}">${s.d[ridx[Math.round(ff*(rn-1))]]}</text>`).join('');
+ // markers
+ const mk=s.zweig.map(i=>{const j=ridx.indexOf(i);return j<0?'':`<circle cx="${(j/(rn-1)*W).toFixed(1)}" cy="6" r="3.6" fill="#e8d24a" stroke="#111"/>`;}).join('')
+   +s.thr.map(i=>{const j=ridx.indexOf(i);return j<0?'':`<circle cx="${(j/(rn-1)*W).toFixed(1)}" cy="6" r="2.2" fill="#5cc287"/>`;}).join('');
+ // header value + commentary
+ const parr=s[prim]||[],nowv=Math.round(parr[ridx[rn-1]]??0),thi=Math.max(...ridx.map(i=>parr[i]||0)),thiJ=ridx.findIndex(i=>(parr[i]||0)===thi),tprior=Math.round(parr[ridx[Math.max(0,rn-6)]]??nowv),tdir=nowv>tprior+1?'rising':nowv<tprior-1?'falling':'flat';
+ const tleg=selM.map(k=>{const arr=s[k]||[],v=Math.round(arr[ridx[rn-1]]??0),nm=(FAM.find(x=>x[0]===k)||['',''])[1];return `<span class="lg-i"><b style="background:${PAL[k]};height:3px"></b>${nm} ${v}</span>`;}).join('')
+   +ov.map(t=>{const info=ovInfo[t]||{};const a=s.d.map(ds=>{const p=IDXMAP[ds];return p==null?null:IDX.s[t][p];});let lastv=null;for(let j=rn-1;j>=0;j--){const v=a[ridx[j]];if(v!=null){lastv=v;break;}}const chg=(info.base&&lastv!=null)?((lastv/info.base-1)*100):null;return `<span class="lg-i"><b style="background:${OVPAL[t]||'#9aa7b2'};height:0;border-top:2px dashed ${OVPAL[t]||'#9aa7b2'};width:16px"></b>${IDX.lab[t]}${chg!=null?' '+(chg>=0?'+':'')+chg.toFixed(1)+'%':''}</span>`;}).join('');
  const tcomm=`<div class="tcomm"><div><b>1 &middot; The move</b>${MLBL} from ${Math.round(thi)} (${s.d[ridx[thiJ]]}) to ${nowv} now, ${(nowv-Math.round(thi))>=0?'+':''}${nowv-Math.round(thi)} pts, ${nowv>=50?'above':'below'} neutral 50.</div><div><b>2 &middot; Recent</b>Last few ${CRES==='M'?'months':CRES==='W'?'weeks':'sessions'} ${tdir} (was ${tprior}). ${nowv>=60?'Broad participation.':nowv<=25?'Corrective, few holding.':'Mid-range, mixed.'}</div><div><b>3 &middot; Read</b>${nowv>=50?'Over half the universe above its 50 DMA; trend has support.':'Under half above the 50 DMA; carried by fewer stocks.'}</div></div>`;
+ // controls
  const metUI=FAM.map(([k,l])=>`<button class="mchip ${CMETS.has(k)?'on':''}" style="${CMETS.has(k)?'border-color:'+PAL[k]:''}" onclick="toggleMet('${k}')">${l}</button>`).join('');
+ const ovUI=hasIdx?IDX.order.map(t=>`<button class="mchip ${COV.has(t)?'on':''}" style="${COV.has(t)?'border-color:'+(OVPAL[t]||'#9aa7b2'):''}" onclick="toggleOv('${t}')">${IDX.lab[t]}</button>`).join(''):'<span style="color:var(--dim);font-size:12px">no index history yet</span>';
+ const perUI=PRESETS.map(([l,v])=>`<button class="rchip ${(!CFROM&&!CTO&&CHW===v)?'on':''}" onclick="setPreset(${v})">${l}</button>`).join('');
  const resUI=[['D','Daily'],['W','Weekly'],['M','Monthly']].map(([k,l])=>`<button class="rchip ${CRES===k?'on':''}" onclick="setRes('${k}')">${l}</button>`).join('');
+ const scUI=[['rebase','Rebase 100'],['raw','Raw level']].map(([k,l])=>`<button class="rchip ${CSCALE===k?'on':''}" onclick="setScale('${k}')">${l}</button>`).join('');
+ const rangeUI=`<input type="date" id="cfrom" value="${CFROM}" onchange="setRange()"><span style="color:var(--dim)">to</span><input type="date" id="cto" value="${CTO}" onchange="setRange()">${(CFROM||CTO)?`<button class="rchip" onclick="clearRange()">Clear</button>`:''}`;
  document.getElementById('p-charts').innerHTML=`
- <div style="margin-bottom:7px"><select id="chw">
-  <option value="21">1 month</option><option value="63">3 months</option>
-  <option value="120" selected>6 months</option><option value="250">1 year</option>
-  <option value="520">2 years</option><option value="0">All history</option></select></div>
  <div class="obs" id="obsC"></div>
- <div class="card"><h3>Breadth trend, ${d.label}<span style="float:right;color:${nowv>=50?'#5cc287':'#c2503c'};font-weight:700;font-size:23px">${nowv}</span></h3>
-  <div class="metsel">${metUI}</div><div class="ressel">${resUI}</div>
-  <div class="chartbox" id="cb0" style="position:relative"><svg id="svg0" viewBox="0 0 ${W} ${H+20}" preserveAspectRatio="none" style="height:200px">${bandsSvg}${t50}${tlines}${tlab}${tx}<line id="ch0" x1="0" y1="0" x2="0" y2="${H}" stroke="#e8eef2" stroke-width="1" opacity="0"/></svg><div class="tip" id="tip0"></div></div>
-  <div class="leg">${tleg}</div>
-  ${tcomm}</div>
- <div class="card"><h3>Participation vs price, ${d.label}</h3>
-  <div class="chartbox" id="cb1" style="position:relative">
-  <svg id="svg1" viewBox="0 0 ${W} ${H+20}" preserveAspectRatio="none" style="height:200px">${bandsSvg}${bandLbl}${gridx}
-   ${line(s.a50,W,H,0,100,'#5cc287')}${line(s.a200,W,H,0,100,'#6f9fd8')}
-   ${(s.t2108&&s.t2108.length?line(s.t2108,W,H,0,100,'#b98bd8'):'')}
-   ${line(s.nifty,W,H,nlo,nhi,'#d8b34a')}
-   ${s.zweig.map(i=>`<circle cx="${(i/(n-1)*W).toFixed(1)}" cy="6" r="4" fill="#e8d24a" stroke="#111"/>`).join('')}
-   ${s.thr.map(i=>`<circle cx="${(i/(n-1)*W).toFixed(1)}" cy="6" r="2.4" fill="#5cc287"/>`).join('')}${lbl}
-   <line id="ch1" x1="0" y1="0" x2="0" y2="${H}" stroke="#e8eef2" stroke-width="1" opacity="0"/></svg>
-  <div class="tip" id="tip1"></div></div>
-  <div class="leg">
-   <span class="lg-i"><b style="background:#5cc287"></b>% &gt;50 DMA</span>
-   <span class="lg-i"><b style="background:#6f9fd8"></b>% &gt;200 DMA</span>
-   <span class="lg-i"><b style="background:#b98bd8"></b>T2108 (%&gt;40 DMA)</span>
-   <span class="lg-i"><b style="background:#d8b34a"></b>Nifty 50 (rescaled)</span>
-   <span class="lg-i"><b style="background:#e8d24a;width:8px;height:8px;border-radius:50%"></b>Zweig thrust</span>
-   <span class="lg-i"><b style="background:#5cc287;width:8px;height:8px;border-radius:50%"></b>4% thrust</span>
-  </div>
-  <ul class="blt">
-   <li>Bands: red &lt;30 &middot; amber 30 to 45 &middot; green &gt;60</li>
-   <li>Gold (Nifty) up, green (% &gt;50 DMA) down = fewer stocks carrying the index, fragile</li>
-   <li>Green up, gold flat or down = buying building underneath</li>
-   <li>Hover to track &middot; <a class="jl" onclick="jump('guide')">Guide &rarr;</a> &middot; <a class="jl" onclick="jump('reference')">Reference &rarr;</a></li></ul></div>
- <div class="card"><h3>Net 4% movers</h3>
+ <div class="ctrlbar">
+  <div class="cg"><span class="cgl">Universe</span><span class="cgv">${d.label} <span class="hint">change in the selector above</span></span></div>
+  <div class="cg"><span class="cgl">Breadth lines</span><div class="metsel">${metUI}</div></div>
+  <div class="cg"><span class="cgl">Index overlay</span><div class="metsel">${ovUI}</div></div>
+  <div class="cg"><span class="cgl">Scale</span><div class="ressel">${scUI}</div></div>
+  <div class="cg"><span class="cgl">Period</span><div class="ressel">${perUI}</div></div>
+  <div class="cg"><span class="cgl">Custom range</span><div class="ressel rnge">${rangeUI}</div></div>
+  <div class="cg"><span class="cgl">Resolution</span><div class="ressel">${resUI}</div></div>
+ </div>
+ <div class="card"><h3>Breadth vs price, ${d.label}<span style="float:right;color:${nowv>=50?'#5cc287':'#c2503c'};font-weight:700;font-size:23px">${nowv}</span></h3>
+  <div class="chartbox" id="cb0" style="position:relative"><svg id="svg0" viewBox="0 0 ${W} ${H+20}" preserveAspectRatio="none" style="height:290px">${bandsSvg}${ayLbl}${t50}${ovlines}${tlines}${mk}${ryAxis}${tx}<line id="ch0" x1="0" y1="0" x2="0" y2="${H}" stroke="#e8eef2" stroke-width="1" opacity="0"/></svg><div class="tip" id="tip0"></div></div>
+  <div class="leg">${tleg}<span class="lg-i"><b style="background:#e8d24a;width:8px;height:8px;border-radius:50%"></b>Zweig thrust</span><span class="lg-i"><b style="background:#5cc287;width:8px;height:8px;border-radius:50%"></b>4% thrust</span></div>
+  ${tcomm}
+  <ul class="blt">${ovBaseNote}<li>Gold/index up while breadth falls = fewer stocks carrying the move, fragile. Breadth up while index flat = buying building underneath.</li><li>Hover to track every line &middot; <a class="jl" onclick="jump('guide')">Guide &rarr;</a> &middot; <a class="jl" onclick="jump('reference')">Reference &rarr;</a></li></ul></div>
+ <div class="card"><h3>Net 4% movers, ${d.label}</h3>
   <div class="chartbox" id="cb2" style="position:relative">
   <svg id="svg2" viewBox="0 0 ${W} 100" preserveAspectRatio="none" style="height:110px">
-   <line x1="0" y1="50" x2="${W}" y2="50" stroke="#2b353e"/>${n4bars}
+   <line x1="0" y1="50" x2="${W}" y2="50" stroke="#2b353e"/>${(function(){const n4max=Math.max(1,...s.net4.map(v=>Math.abs(v||0)));return s.net4.map((v,i)=>{const x=i/n*W,bw=Math.max(1.2,W/n-0.6),hh=Math.abs(v||0)/n4max*46;return`<rect x="${x.toFixed(1)}" y="${(v>=0?50-hh:50).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" fill="${v>=0?'#3f9a63':'#c2503c'}"/>`}).join('')})()}
    <line id="ch2" x1="0" y1="0" x2="0" y2="100" stroke="#e8eef2" stroke-width="1" opacity="0"/></svg>
   <div class="tip" id="tip2"></div></div>
-  <ul class="blt"><li>Bar = stocks up 4% minus stocks down 4%, each session</li><li>Tall green clusters after a decline = thrust signature</li><li>Sustained red under a flat index = distribution</li></ul></div>`;
- const sel=document.getElementById('chw');if(sel){sel.value=String(CHW);sel.onchange=e=>{CHW=+e.target.value;chartPane()}}
- wireTip('cb1','svg1','ch1','tip1',n,i=>[
-   ['Date',s.d[i]],['% >50 DMA',fmtp(s.a50[i])],['T2108',fmtp(s.t2108[i])],
-   ['% >200 DMA',fmtp(s.a200[i])],['Nifty',s.nifty[i]!=null?Math.round(s.nifty[i]).toLocaleString('en-IN'):'']]);
- wireTip('cb0','svg0','ch0','tip0',rn,j=>[['Date',s.d[ridx[j]]],...selM.map(k=>[(FAM.find(x=>x[0]===k)||['',k])[1],fmtp((s[k]||[])[ridx[j]])])]);
+  <ul class="blt"><li>Bar = stocks up 4% minus stocks down 4%, each session</li><li>Tall green clusters after a decline = thrust signature; sustained red under a flat index = distribution</li></ul></div>`;
+ wireTip('cb0','svg0','ch0','tip0',rn,j=>{const i=ridx[j];const rows=[['Date',s.d[i]]];selM.forEach(k=>rows.push([(FAM.find(x=>x[0]===k)||['',k])[1],fmtp((s[k]||[])[i])]));
+   ov.forEach(t=>{const p=IDXMAP[s.d[i]],raw=p==null?null:IDX.s[t][p];if(raw==null){rows.push([IDX.lab[t],'']);return;}const base=(ovInfo[t]||{}).base;rows.push([IDX.lab[t],CSCALE==='rebase'&&base?(Math.round(raw/base*1000)/10)+' ('+((raw/base-1)*100>=0?'+':'')+((raw/base-1)*100).toFixed(1)+'%)':Math.round(raw).toLocaleString('en-IN')]);});return rows;});
  wireTip('cb2','svg2','ch2','tip2',n,i=>[['Date',s.d[i]],['Net 4%',(s.net4[i]>0?'+':'')+(s.net4[i]??'')]]);
  obsP(d,'obsC')}
+function toggleOv(t){if(CSCALE==='raw'){COV=COV.has(t)?new Set():new Set([t]);}else{if(COV.has(t))COV.delete(t);else COV.add(t);}chartPane();}
+function setScale(k){CSCALE=k;if(k==='raw'&&COV.size>1)COV=new Set([[...COV][0]]);chartPane();}
+function setPreset(v){CHW=v;CFROM='';CTO='';chartPane();}
+function setRange(){const a=document.getElementById('cfrom'),b=document.getElementById('cto');CFROM=a?a.value:'';CTO=b?b.value:'';chartPane();}
+function clearRange(){CFROM='';CTO='';chartPane();}
 function toggleMet(k){if(CMETS.has(k)){if(CMETS.size>1)CMETS.delete(k);}else CMETS.add(k);chartPane();}
 function setRes(k){CRES=k;chartPane();}
 function fmtp(v){return v==null?'':v.toFixed(1)+'%'}
