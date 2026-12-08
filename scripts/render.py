@@ -858,6 +858,23 @@ svg{display:block;width:100%}
 .hd{font:11px var(--mono);text-align:right}
 .hhead{display:grid;grid-template-columns:96px minmax(60px,150px) 38px minmax(0,1fr) 44px;gap:8px;font-size:11px;color:var(--dim);margin-bottom:4px}
 .ftip{position:fixed;pointer-events:none;z-index:60;background:#0b0f12;border:1px solid #3a4650;border-radius:5px;padding:6px 9px;font:12px/1.45 var(--sans);color:var(--ink);opacity:0;max-width:300px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.lbwrap{display:grid;grid-template-columns:1.15fr .85fr;gap:10px;margin-bottom:8px}
+@media(max-width:900px){.lbwrap{grid-template-columns:1fr}}
+.lbcard{border:1px solid var(--rule);background:var(--pnl);border-radius:4px;padding:9px 12px}
+.lbcard h4{margin:0 0 7px;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.02em}
+.lbcard h4 .sub{font-weight:400;color:var(--dim);font-size:11px;margin-left:6px}
+.lbsel{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+.lbrow{display:grid;grid-template-columns:70px 1fr 42px 46px 54px;align-items:center;gap:7px;padding:2px 3px;border-radius:3px;cursor:pointer}
+.lbrow:hover{background:var(--pnl2)}
+.lbl{font-size:11.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbar{height:13px;background:#0d1216;border-radius:2px;overflow:hidden}
+.lbf{height:100%;border-radius:2px}
+.lbv{font-family:var(--mono);font-size:11.5px;text-align:right;color:var(--ink)}
+.lbd{font-family:var(--mono);font-size:11px;text-align:right}
+.lbd.up{color:#5cc287}.lbd.dn{color:#e07a63}.lbd.fl{color:var(--dim)}
+.lbspk{width:54px;height:15px;display:block}
+.lbquad text{font-family:var(--sans)}
+.lbnote{font-size:10.5px;color:var(--dim);margin-top:6px}
 .ftip .fd{font-weight:700;margin-bottom:3px;color:#fff}
 .ftip .fr{display:flex;justify-content:space-between;gap:12px}.ftip .fr i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .mrg{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}@media(max-width:760px){.mrg{grid-template-columns:1fr}}
@@ -1654,6 +1671,63 @@ function wireTip(box,svg,ch,tip,n,rowFn){
   if(px+w>innerWidth-6)px=e.clientX-w-14;if(py+h>innerHeight-6)py=Math.max(6,innerHeight-h-6);t.style.left=px+'px';t.style.top=py+'px';};
  b.onmouseleave=()=>{if(cl)cl.setAttribute('opacity','0');ftipEl().style.opacity='0';};}
 
+/* ---- leadership board (sectors + segments) ---- */
+let LMET='m50',LRSW=63,LBINFO={};
+const LBCODE={NIFTY50:'N50',NIFTY500:'N500',NIFTYNEXT50:'NN50',MIDCAP150:'Mid',SMALLCAP250:'Sml',ALL:'ALL',LIQUID:'Liq',FNO:'F&O'};
+const RSMAP={NIFTY50:'NIFTY50',NIFTYNEXT50:'NIFTYNEXT50',MIDCAP150:'MIDCAP150',NIFTY500:'NIFTY500',SEC_BANK:'BANKNIFTY',SEC_IT:'NIFTYIT'};
+function lbLast(a){if(!a)return null;for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null;}
+function lbAgo(a,k){if(!a)return null;let c=0;for(let i=a.length-1;i>=0;i--){if(a[i]!=null){if(c===k)return a[i];c++;}}return null;}
+function lbClamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+function lbRS(u){const tag=RSMAP[u];if(!tag||!IDX||!IDX.s||!IDX.s[tag]||!IDX.s.NIFTY50)return null;
+ const s=SER[u];if(!s)return null;const d=s.d,i1=d.length-1,i0=Math.max(0,i1-LRSW);
+ const uN=IDX.s[tag][IDXMAP[d[i1]]],u0=IDX.s[tag][IDXMAP[d[i0]]],nN=IDX.s.NIFTY50[IDXMAP[d[i1]]],n0=IDX.s.NIFTY50[IDXMAP[d[i0]]];
+ if(uN==null||u0==null||nN==null||n0==null||u0===0||n0===0)return null;
+ return ((uN/u0)/(nN/n0)-1)*100;}
+function lbCol(v){return v>=60?'#3f9a63':v>=45?'#9ab04a':v>=30?'#caa24f':v>=15?'#d07a4a':'#c2503c';}
+function lbMetric(x,m){return m==='m50'?x.str:m==='comp'?x.comp:m==='m150'?x.m150:x.rs;}
+function lbSpark(arr){if(!arr)return '';const a=arr.filter(v=>v!=null).slice(-40);if(a.length<2)return '';
+ const lo=Math.min(...a),hi=Math.max(...a),rg=(hi-lo)||1,W=54,H=15;
+ const pts=a.map((v,i)=>`${(i/(a.length-1)*W).toFixed(1)},${(H-(v-lo)/rg*H).toFixed(1)}`).join(' ');
+ return `<svg class="lbspk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${a[a.length-1]>=a[0]?'#5cc287':'#e07a63'}" stroke-width="1.2"/></svg>`;}
+function lbBuild(unis){LBINFO={};const list=[];
+ unis.forEach(u=>{const s=SER[u];if(!s)return;const str=lbLast(s.a50);if(str==null)return;
+  const m150=lbLast(s.a150),m200=lbLast(s.a200),a5=lbAgo(s.a50,5),mom=(a5!=null)?str-a5:0;
+  const comp=0.45*str+0.25*(m150==null?str:m150)+0.15*(m200==null?str:m200)+0.15*lbClamp(50+4*mom,0,100);
+  const info={u,lbl:ULBL[u]||u,str,m150,m200,mom,comp,rs:lbRS(u),spark:s.a50};
+  LBINFO[u]=info;list.push(info);});
+ return list;}
+function lbQuad(list){const W=430,H=270,pad=26,M=Math.max(8,...list.map(x=>Math.abs(x.mom)));
+ const X=v=>pad+(lbClamp(v,0,100)/100)*(W-2*pad),Y=v=>H/2-(lbClamp(v,-M,M)/M)*(H/2-pad),vx=X(50),hy=H/2;
+ const grid=`<line x1="${vx}" y1="${pad-8}" x2="${vx}" y2="${H-pad+8}" stroke="#2b353e"/><line x1="${pad-8}" y1="${hy}" x2="${W-pad+8}" y2="${hy}" stroke="#2b353e"/>`+
+  `<text x="${W-pad+4}" y="${pad-2}" text-anchor="end" fill="#5a8f6a" font-size="10">LEADING</text>`+
+  `<text x="${pad-4}" y="${pad-2}" text-anchor="start" fill="#8a8f5a" font-size="10">IMPROVING</text>`+
+  `<text x="${W-pad+4}" y="${H-pad+8}" text-anchor="end" fill="#9a6a5a" font-size="10">WEAKENING</text>`+
+  `<text x="${pad-4}" y="${H-pad+8}" text-anchor="start" fill="#9a5a5a" font-size="10">LAGGING</text>`;
+ const dots=list.map(x=>{const cx=X(x.str),cy=Y(x.mom),code=LBCODE[x.u]||(x.lbl||'').slice(0,4);
+  return `<g onmouseenter="lbTip(event,'${x.u}')" onmousemove="lbTip(event,'${x.u}')" onmouseleave="lbHide()" style="cursor:pointer" onclick="goU('${x.u}','table')"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="${lbCol(x.str)}" stroke="#0b0f12" stroke-width=".8"/><text x="${(cx+6).toFixed(1)}" y="${(cy+3).toFixed(1)}" fill="#7d8d99" font-size="9.5">${esc(code)}</text></g>`;}).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" class="lbquad" style="width:100%;height:auto">${grid}${dots}</svg>`;}
+function leadBoardHTML(unis,kind,paneFn){const list=lbBuild(unis);if(!list.length)return '';
+ const sel=[['m50','%>50 + mom'],['comp','Composite'],['m150','%>150'],['rs','RS vs Nifty']].map(([k,l])=>`<button class="rchip ${LMET===k?'on':''}" onclick="LMET='${k}';${paneFn}()">${l}</button>`).join('');
+ const rsw=LMET==='rs'?' <span style="color:var(--dim);font-size:11px">win</span> '+[[63,'3M'],[126,'6M'],[250,'1Y']].map(([n,l])=>`<button class="rchip ${LRSW===n?'on':''}" onclick="LRSW=${n};${paneFn}()">${l}</button>`).join(''):'';
+ let rows=list.slice();if(LMET==='rs')rows=rows.filter(x=>x.rs!=null);
+ rows.sort((a,b)=>{const av=lbMetric(a,LMET),bv=lbMetric(b,LMET);if(av==null)return 1;if(bv==null)return -1;return bv-av;});
+ let rlo=0,rhi=100;if(LMET==='rs'&&rows.length){const vs=rows.map(x=>x.rs);rlo=Math.min(0,...vs);rhi=Math.max(0,...vs);}
+ const bars=rows.map(x=>{const v=lbMetric(x,LMET);let w,col,vt;
+   if(LMET==='rs'){const sp=(rhi-rlo)||1;w=(v-rlo)/sp*100;col=v>=0?'#3f9a63':'#c2503c';vt=(v>=0?'+':'')+v.toFixed(1);}
+   else{w=lbClamp(v,0,100);col=lbCol(v);vt=Math.round(v);}
+   const d=x.mom,dc=d>0.5?'up':d<-0.5?'dn':'fl',ar=d>0.5?'▲':d<-0.5?'▼':'–';
+   return `<div class="lbrow" onclick="goU('${x.u}','table')" onmouseenter="lbTip(event,'${x.u}')" onmousemove="lbTip(event,'${x.u}')" onmouseleave="lbHide()"><span class="lbl">${esc(x.lbl)}</span><div class="lbar"><div class="lbf" style="width:${w.toFixed(0)}%;background:${col}"></div></div><span class="lbv">${vt}</span><span class="lbd ${dc}">${ar}${Math.abs(d)>=0.5?Math.abs(d).toFixed(0):''}</span>${lbSpark(x.spark)}</div>`;}).join('');
+ const hidden=LMET==='rs'?list.length-rows.length:0;
+ const ml={m50:'bar: % &gt; 50 DMA &middot; arrow: 5-session change',comp:'0.45×%&gt;50 + 0.25×%&gt;150 + 0.15×%&gt;200 + 0.15×mom',m150:'% &gt; 150 DMA (30-week stage line)',rs:'price RS vs Nifty 50, '+(LRSW===63?'3M':LRSW===126?'6M':'1Y')}[LMET];
+ return `<div class="lbsel">${sel}${rsw}</div><div class="lbwrap"><div class="lbcard"><h4>Leaders &rarr; laggards<span class="sub">${kind==='sec'?'12 sectors':'cap segments'}</span></h4>${bars}<div class="lbnote">${ml}${hidden?` &middot; ${hidden} hidden, no index price yet`:''}</div></div><div class="lbcard"><h4>Rotation map<span class="sub">strength × momentum</span></h4>${lbQuad(list)}<div class="lbnote">x: % &gt; 50 DMA &middot; y: 5-session change &middot; colour: strength</div></div></div>`;}
+function lbTip(ev,u){const x=LBINFO[u];if(!x)return;const t=ftipEl();
+ const rows=[['% &gt; 50 DMA',fmtp(x.str)],['5-session Δ',(x.mom>=0?'+':'')+x.mom.toFixed(1)],['% &gt; 150 DMA',fmtp(x.m150)],['% &gt; 200 DMA',fmtp(x.m200)]];
+ if(x.rs!=null)rows.push(['RS vs Nifty',(x.rs>=0?'+':'')+x.rs.toFixed(1)+'%']);
+ t.innerHTML=`<div class="fd">${esc(x.lbl)}</div>`+rows.filter(r=>r[1]!==''&&r[1]!=null).map(r=>`<div class="fr"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+ t.style.opacity='1';const w=t.offsetWidth,h=t.offsetHeight;let px=ev.clientX+14,py=ev.clientY+14;
+ if(px+w>innerWidth-6)px=ev.clientX-w-14;if(py+h>innerHeight-6)py=Math.max(6,innerHeight-h-6);t.style.left=px+'px';t.style.top=py+'px';}
+function lbHide(){ftipEl().style.opacity='0';}
+
 /* ---- sectors ---- */
 function sectorPane(){if(!SECTS.length){document.getElementById('p-sectors').innerHTML=
   '<div class="card"><h3>Sector breadth</h3><div class="cap">Sector data has not been ingested yet. Run the pipeline with the updated ingest script to populate the twelve NSE sectoral indices.</div></div>';return}
@@ -1676,13 +1750,11 @@ function sectorPane(){if(!SECTS.length){document.getElementById('p-sectors').inn
    ${cross.length?cross.slice(0,8).map(c=>`<span class="xchip ${c.dir}" title="${kindLbl[c.kind]||c.kind}">${c.dir==='up'?'\u25b2':'\u25bc'} ${c.label} <span style="opacity:.6">${kindLbl[c.kind]||''}</span> ${c.when}</span>`).join('')
      :'<span style="color:var(--dim)">none in last 3 sessions</span>'}</div>`;
  const cbnobs=[];
- cbnobs.push(`<span>Lead 50 DMA: ${top}</span>`);
- cbnobs.push(`<span>Lag: ${bot}</span>`);
- cbnobs.push(`<span>Spread: ${(gv(rank[0].r,'pct_above_50dma')-gv(rank[rank.length-1].r,'pct_above_50dma')).toFixed(0)} pts</span>`);
  if(ups.length)cbnobs.push(`<span style="color:#5cc287">Turning up: ${ups.map(c=>c.label).join(', ')}</span>`);
  if(dns.length)cbnobs.push(`<span style="color:#e07a63">Rolling over: ${dns.map(c=>c.label).join(', ')}</span>`);
  document.getElementById('p-sectors').innerHTML=`
- <div class="obs"><b>Key observations</b>${cbnobs.join('')}</div>
+ ${leadBoardHTML(SECTS,'sec','sectorPane')}
+ ${cbnobs.length?`<div class="obs">${cbnobs.join('')}</div>`:''}
  <div class="tvsec"><span class="sl">Copy sector F&amp;O &rarr; TradingView</span>${SECTS.filter(u=>typeof FNOGRP!=='undefined'&&FNOGRP[u]).map(u=>tvChip(FNOGRP[u],ULBL[u]||u)).join(' ')||'<span style="color:var(--dim)">n/a</span>'}</div>
  ${strip}
  ${histCtl('sectorPane')}
@@ -1711,9 +1783,9 @@ function comparePane(){/* segments */
  const a=get('ALL','pct_above_50dma'),f=get('FNO','pct_above_50dma');
  const sm=get('SMALLCAP250','pct_above_50dma'),n5=get('NIFTY50','pct_above_50dma');
  const o=[];
- if(a!=null&&f!=null)o.push(`<span>Liquid F&amp;O basket vs full market on 50 DMA: ${f.toFixed(0)}% vs ${a.toFixed(0)}%, gap ${(f-a).toFixed(0)} pts</span>`);
- if(sm!=null&&n5!=null)o.push(`<span>Smallcap 250 vs Nifty 50: ${sm.toFixed(0)}% vs ${n5.toFixed(0)}%, ${sm>n5?'risk appetite broadening down the cap curve':'large caps holding better, defensive tilt'}</span>`);
- document.getElementById('p-segments').innerHTML=`<div class="obs"><b>Key observations</b>${o.join('')}</div><div class="tvsec"><span class="sl">Copy segment F&amp;O &rarr; TradingView</span>${SIZES.filter(u=>typeof FNOGRP!=='undefined'&&FNOGRP[u]).map(u=>tvChip(FNOGRP[u],(u==='SEC_BANK'?'Bank Nifty':u==='SEC_IT'?'Nifty IT':ULBL[u]||u))).join(' ')||'<span style="color:var(--dim)">n/a</span>'}</div>`+segStrip+
+ if(a!=null&&f!=null)o.push(`<span>F&amp;O vs ALL 50 DMA: ${f.toFixed(0)} vs ${a.toFixed(0)} (${(f-a>=0?'+':'')+(f-a).toFixed(0)})</span>`);
+ if(sm!=null&&n5!=null)o.push(`<span>Smallcap vs Nifty 50: ${sm.toFixed(0)} vs ${n5.toFixed(0)} (${(sm-n5>=0?'+':'')+(sm-n5).toFixed(0)})</span>`);
+ document.getElementById('p-segments').innerHTML=`${leadBoardHTML(SIZES,'seg','comparePane')}${o.length?`<div class="obs">${o.join('')}</div>`:''}<div class="tvsec"><span class="sl">Copy segment F&amp;O &rarr; TradingView</span>${SIZES.filter(u=>typeof FNOGRP!=='undefined'&&FNOGRP[u]).map(u=>tvChip(FNOGRP[u],(u==='SEC_BANK'?'Bank Nifty':u==='SEC_IT'?'Nifty IT':ULBL[u]||u))).join(' ')||'<span style="color:var(--dim)">n/a</span>'}</div>`+segStrip+
  histCtl('comparePane')+`<div class="gridh">`+M.map(([k,l])=>`<div class="card" data-tg><h3>${l}</h3>${histHead()}`+
   SIZES.map(u=>{const v=get(u,k);if(v==null)return'';return histRow(u,ULBL[u]||u,k,v)}).join('')
   +`</div>`).join('')+`</div>`;
