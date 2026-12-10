@@ -1,0 +1,54 @@
+# Superstar Tracker — isolated pipeline. Lives under /superstar only.
+# Reads the price store READ-ONLY; writes only under /superstar. Cannot affect market-breadth:
+# it is a separate workflow with its own schedule; one job failing never stops another.
+name: superstar-tracker
+
+on:
+  workflow_dispatch: {}          # the "Run" button you click
+  # schedule:                    # AUTO quarterly — enabled only after the first supervised run passes
+  #   - cron: '17 4 20 2,5,8,11 *'   # ~20th of Feb/May/Aug/Nov, after filings land
+
+permissions:
+  contents: write                # to commit the new snapshot under /superstar
+  pages: write
+  id-token: write
+
+concurrency:
+  group: superstar-tracker
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: superstar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install deps
+        run: pip install -r requirements.txt
+      - name: Run pipeline
+        env:
+          SUPERSTAR_SOURCE: trendlyne   # flip to 'filings' after validation
+        run: python -I scripts/run_pipeline.py
+      - name: Commit snapshot + dashboard
+        run: |
+          git config user.name  "superstar-bot"
+          git config user.email "superstar-bot@users.noreply.github.com"
+          git add superstar/snapshots superstar/data/latest_snapshot.json superstar/site superstar/dashboard.html
+          git commit -m "superstar tracker run $(date -u +%F)" || echo "no changes"
+          git pull --rebase --autostash || true
+          git push || echo "push skipped"
+        working-directory: .
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with: { path: superstar/site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.dep.outputs.page_url }}' }
+    steps:
+      - id: dep
+        uses: actions/deploy-pages@v4
