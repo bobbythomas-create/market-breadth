@@ -1,1 +1,1 @@
-{"asof":"2026-12-08","changes":[{"tag":"VIX","msg":"Options vol mid -> cheap (IV Rank 28.0)","book":"trade"},{"tag":"SQUEEZE FIRE","msg":"1 F&O names broke their coil: BIOCON (up)","book":"trade"},{"tag":"EVENT","msg":"1 F&O names moved >|8%|: DATAPATTNS +9.6%","book":"trade"}],"quiet":false,"prev_asof":"2026-12-07"}
+{"asof":"2026-12-09","changes":[{"tag":"SQUEEZE FIRE","msg":"1 F&O names broke their coil: DATAPATTNS (up)","book":"trade"}],"quiet":false,"prev_asof":"2026-12-08"}
