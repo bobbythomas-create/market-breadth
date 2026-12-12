@@ -284,7 +284,7 @@
    {
     "s": "GAIL",
     "conv": "Med",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "ZYDUSLIFE",
@@ -299,7 +299,7 @@
    {
     "s": "HAL",
     "conv": "Med",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "RBLBANK",
@@ -309,7 +309,7 @@
    {
     "s": "ADANIPORTS",
     "conv": "Med",
-    "state": "NEW"
+    "state": "CONT"
    }
   ],
   "shorts": [
@@ -321,7 +321,7 @@
    {
     "s": "TECHM",
     "conv": "Med",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "SUPREMEIND",
@@ -353,7 +353,7 @@
    {
     "s": "BOSCHLTD",
     "conv": "Med",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "FORCEMOT",
