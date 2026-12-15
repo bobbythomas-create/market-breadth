@@ -1,0 +1,376 @@
+{
+ "asof": "2026-12-14",
+ "prev_asof": "2026-12-11",
+ "headline": "corrective, flat, not confirmed",
+ "core": [
+  {
+   "u": "ALL",
+   "label": "All NSE",
+   "n": 2804,
+   "a50": 43.0,
+   "d5": -0.6,
+   "a150": 39.0,
+   "a200": 41.7,
+   "posture": "Defensive",
+   "band": "corrective"
+  },
+  {
+   "u": "NIFTY50",
+   "label": "Nifty 50",
+   "n": 50,
+   "a50": 84.0,
+   "d5": 2.0,
+   "a150": 72.0,
+   "a200": 70.0,
+   "posture": "Aggressive",
+   "band": "broad"
+  },
+  {
+   "u": "MIDCAP150",
+   "label": "Midcap 150",
+   "n": 149,
+   "a50": 57.4,
+   "d5": -0.0,
+   "a150": 41.9,
+   "a200": 44.6,
+   "posture": "Normal",
+   "band": "neutral"
+  },
+  {
+   "u": "SMALLCAP250",
+   "label": "Smallcap 250",
+   "n": 247,
+   "a50": 52.2,
+   "d5": 2.4,
+   "a150": 42.0,
+   "a200": 42.7,
+   "posture": "Normal",
+   "band": "neutral"
+  },
+  {
+   "u": "SEC_BANK",
+   "label": "Bank",
+   "n": 14,
+   "a50": 100.0,
+   "d5": 7.1,
+   "a150": 85.7,
+   "a200": 85.7,
+   "posture": "Normal",
+   "band": "broad"
+  },
+  {
+   "u": "SEC_IT",
+   "label": "IT",
+   "n": 10,
+   "a50": 70.0,
+   "d5": -10.0,
+   "a150": 80.0,
+   "a200": 80.0,
+   "posture": "Normal",
+   "band": "broad"
+  }
+ ],
+ "more": [
+  {
+   "u": "LIQUID",
+   "label": "Liquid",
+   "n": 1324,
+   "a50": 50.7,
+   "d5": -0.6,
+   "a150": 45.1,
+   "a200": 48.5,
+   "posture": "Normal",
+   "band": "neutral"
+  },
+  {
+   "u": "FNO",
+   "label": "F&O",
+   "n": 218,
+   "a50": 67.3,
+   "d5": -1.8,
+   "a150": 54.8,
+   "a200": 53.9,
+   "posture": "Aggressive",
+   "band": "broad"
+  },
+  {
+   "u": "NIFTYNEXT50",
+   "label": "Next 50",
+   "n": 50,
+   "a50": 62.0,
+   "d5": -4.0,
+   "a150": 49.0,
+   "a200": 49.0,
+   "posture": "Normal",
+   "band": "broad"
+  },
+  {
+   "u": "NIFTY500",
+   "label": "Nifty 500",
+   "n": 496,
+   "a50": 58.0,
+   "d5": 1.0,
+   "a150": 45.7,
+   "a200": 46.7,
+   "posture": "Normal",
+   "band": "neutral"
+  }
+ ],
+ "sectors": [
+  {
+   "u": "SEC_BANK",
+   "label": "Bank",
+   "n": 14,
+   "a50": 100.0,
+   "d5": 7.1,
+   "a150": 85.7,
+   "a200": 85.7,
+   "posture": "Normal",
+   "band": "broad"
+  },
+  {
+   "u": "SEC_PHARMA",
+   "label": "Pharma",
+   "n": 20,
+   "a50": 90.0,
+   "d5": 5.0,
+   "a150": 80.0,
+   "a200": 90.0,
+   "posture": "Normal",
+   "band": "broad"
+  },
+  {
+   "u": "SEC_REALTY",
+   "label": "Realty",
+   "n": 10,
+   "a50": 90.0,
+   "d5": 0.0,
+   "a150": 60.0,
+   "a200": 60.0,
+   "posture": "Aggressive",
+   "band": "broad"
+  },
+  {
+   "u": "SEC_FMCG",
+   "label": "FMCG",
+   "n": 15,
+   "a50": 73.3,
+   "d5": -13.4,
+   "a150": 40.0,
+   "a200": 40.0,
+   "posture": "Aggressive",
+   "band": "broad"
+  },
+  {
+   "u": "SEC_FINSRV",
+   "label": "Fin Services",
+   "n": 20,
+   "a50": 70.0,
+   "d5": 0.0,
+   "a150": 65.0,
+   "a200": 55.0,
+   "posture": "Normal",
+   "band": "broad"
+  },
+  {
+   "u": "SEC_IT",
+   "label": "IT",
+   "n": 10,
+   "a50": 70.0,
+   "d5": -10.0,
+   "a150": 80.0,
+   "a200": 80.0,
+   "posture": "Normal",
+   "band": "broad"
+  },
+  {
+   "u": "SEC_AUTO",
+   "label": "Auto",
+   "n": 15,
+   "a50": 66.7,
+   "d5": 0.0,
+   "a150": 60.0,
+   "a200": 66.7,
+   "posture": "Normal",
+   "band": "broad"
+  },
+  {
+   "u": "SEC_INFRA",
+   "label": "Infra",
+   "n": 30,
+   "a50": 66.7,
+   "d5": 0.0,
+   "a150": 46.7,
+   "a200": 46.7,
+   "posture": "Normal",
+   "band": "broad"
+  },
+  {
+   "u": "SEC_PSE",
+   "label": "PSE",
+   "n": 20,
+   "a50": 50.0,
+   "d5": 0.0,
+   "a150": 35.0,
+   "a200": 35.0,
+   "posture": "Normal",
+   "band": "neutral"
+  },
+  {
+   "u": "SEC_ENERGY",
+   "label": "Energy",
+   "n": 40,
+   "a50": 45.0,
+   "d5": 10.0,
+   "a150": 27.5,
+   "a200": 27.5,
+   "posture": "Normal",
+   "band": "neutral"
+  },
+  {
+   "u": "SEC_METAL",
+   "label": "Metal",
+   "n": 15,
+   "a50": 20.0,
+   "d5": -13.3,
+   "a150": 7.1,
+   "a200": 7.1,
+   "posture": "Stand aside",
+   "band": "weak"
+  },
+  {
+   "u": "SEC_MEDIA",
+   "label": "Media",
+   "n": 10,
+   "a50": 20.0,
+   "d5": -20.0,
+   "a150": 50.0,
+   "a200": 50.0,
+   "posture": "Stand aside",
+   "band": "weak"
+  }
+ ],
+ "numbers": [
+  "ALL %>50 DMA 43.6 to 43.0 in 5 sessions (-0.6). Band: corrective.",
+  "Narrow rally: Nifty 50 84.0 vs ALL 43.0, Smallcap 250 52.2 (gap -41.0 pts). Large caps carry the index; broad market lags.",
+  "Sectors: strongest Bank 100.0, weakest Media 20.0.",
+  "Nifty 50 5-day ratio (1.0) rests on only 1 stocks moving 4% in 5 sessions: not meaningful.",
+  "No base-rate signal firing (washout, thrust, divergence). Recent thrust: IT (07 Dec), not confirmed in ALL, so not a durable-low signature.",
+  "52-week highs vs lows (ALL): 92 vs 147, 5 sessions ago 106 vs 69. Crossed: lows now lead."
+ ],
+ "fno": {
+  "index": [
+   {
+    "label": "Nifty 50",
+    "trend": "up",
+    "posture": "trend up, buy dips / bull structures",
+    "ret1": 0.04
+   },
+   {
+    "label": "Bank Nifty",
+    "trend": "up",
+    "posture": "trend up, buy dips / bull structures",
+    "ret1": -0.25
+   }
+  ],
+  "vol": {
+   "vix": 14.97,
+   "ivrank": 31.0,
+   "vrp_pctile": 11.0,
+   "exp_1w_pct": 2.11,
+   "exp_1w_pts": 547.0,
+   "hint": "Options fairly priced: pick structure by view, keep risk defined."
+  },
+  "longs": [
+   {
+    "s": "ANGELONE",
+    "conv": "High",
+    "state": "NEW"
+   },
+   {
+    "s": "LODHA",
+    "conv": "High",
+    "state": "NEW"
+   },
+   {
+    "s": "FORCEMOT",
+    "conv": "High",
+    "state": "CONT"
+   },
+   {
+    "s": "CAMS",
+    "conv": "High",
+    "state": "NEW"
+   },
+   {
+    "s": "BOSCHLTD",
+    "conv": "High",
+    "state": "CONT"
+   },
+   {
+    "s": "MANKIND",
+    "conv": "Med",
+    "state": "CONT"
+   }
+  ],
+  "shorts": [
+   {
+    "s": "HEROMOTOCO",
+    "conv": "High",
+    "state": "NEW"
+   },
+   {
+    "s": "INOXWIND",
+    "conv": "High",
+    "state": "CONT"
+   },
+   {
+    "s": "PIIND",
+    "conv": "Med",
+    "state": "CONT"
+   },
+   {
+    "s": "VMM",
+    "conv": "Med",
+    "state": "CONT"
+   },
+   {
+    "s": "SUZLON",
+    "conv": "Med",
+    "state": "CONT"
+   },
+   {
+    "s": "JUBLFOOD",
+    "conv": "Med",
+    "state": "CONT"
+   }
+  ],
+  "fades": [
+   {
+    "s": "VMM",
+    "conv": "Med",
+    "state": "NEW"
+   }
+  ],
+  "n_longs": 30,
+  "n_shorts": 25,
+  "n_fades": 1,
+  "squeeze": [
+   "2 F&O names broke their coil: DATAPATTNS (up), AUROPHARMA (up)"
+  ],
+  "opps_asof": "2026-12-14"
+ },
+ "flips": {
+  "bull": [
+   "ALL %>50 DMA above 45 (now 43.0, needs +2.0)",
+   "Thrust day in ALL: >10% of universe up 4% at 3:1 (today 3.8%, 0.9:1)",
+   "Nifty 50 %>50 DMA reclaims 30 (now 84.0)"
+  ],
+  "bear": [
+   "ALL back under 30 (now 43.0, 13.0 pts cushion)",
+   "New lows retake new highs (now 92 vs 147)",
+   "Washout (<12) then in play: bearish extremes carry the better base rate for bottoms"
+  ]
+ },
+ "bottom": "Corrective regime (ALL 43.0, -0.6 in 5d). Large caps carrying a narrow tape. No base-rate signal: index lean follows the trend (up) until one fires. Stock-specific Stage-2 longs and Stage-4 shorts at small size. Options fairly priced: pick structure by view, keep risk defined."
+}
