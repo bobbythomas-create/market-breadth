@@ -1,5 +1,5 @@
-generated: 2026-12-12T07:27:14
-sessions: 1968  rows: 36783
+generated: 2026-12-15T11:38:40
+sessions: 1970  rows: 36823
 ALL: universe size jumped >10% on 7 day(s)
 ALL: Nifty close missing on 3 day(s)
 FNO: universe size jumped >10% on 1 day(s)
