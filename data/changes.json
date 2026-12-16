@@ -1,1 +1,1 @@
-{"asof":"2026-12-15","changes":[{"tag":"VIX","msg":"Options vol mid -> cheap (IV Rank 27.0)","book":"trade"}],"quiet":false,"prev_asof":"2026-12-14"}
+{"asof":"2026-12-16","changes":[{"tag":"SQUEEZE FIRE","msg":"3 F&O names broke their coil: COROMANDEL (up), IDEA (dn), BDL (up)","book":"trade"},{"tag":"EVENT","msg":"2 F&O names moved >|8%|: DATAPATTNS +8.7%, MAHABANK -9.0%","book":"trade"}],"quiet":false,"prev_asof":"2026-12-15"}
