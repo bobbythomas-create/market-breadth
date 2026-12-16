@@ -1,1 +1,1 @@
-{"asof":"2026-12-14","changes":[{"tag":"VIX","msg":"Options vol cheap -> mid (IV Rank 31.0)","book":"trade"},{"tag":"NIFTY VOL","msg":"Nifty expansion -> normal","book":"trade"},{"tag":"BANK VOL","msg":"Bank Nifty expansion -> normal","book":"trade"},{"tag":"SQUEEZE FIRE","msg":"2 F&O names broke their coil: DATAPATTNS (up), AUROPHARMA (up)","book":"trade"}],"quiet":false,"prev_asof":"2026-12-10"}
+{"asof":"2026-12-15","changes":[{"tag":"VIX","msg":"Options vol mid -> cheap (IV Rank 27.0)","book":"trade"}],"quiet":false,"prev_asof":"2026-12-14"}
