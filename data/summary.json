@@ -284,7 +284,7 @@
    {
     "s": "YESBANK",
     "conv": "High",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "NAVINFLUOR",
@@ -309,7 +309,7 @@
    {
     "s": "DATAPATTNS",
     "conv": "Med",
-    "state": "NEW"
+    "state": "CONT"
    }
   ],
   "shorts": [
@@ -321,7 +321,7 @@
    {
     "s": "SAGILITY",
     "conv": "High",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "ASTRAL",
@@ -341,14 +341,14 @@
    {
     "s": "SUPREMEIND",
     "conv": "Med",
-    "state": "NEW"
+    "state": "CONT"
    }
   ],
   "fades": [
    {
     "s": "UPL",
     "conv": "Med",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "SUNPHARMA",
