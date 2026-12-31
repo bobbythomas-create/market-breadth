@@ -285,17 +285,17 @@
    {
     "s": "SYRMA",
     "conv": "High",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "LENSKART",
     "conv": "High",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "WOCKPHARMA",
     "conv": "High",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "GLENMARK",
@@ -327,22 +327,22 @@
    {
     "s": "NATIONALUM",
     "conv": "High",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "SAIL",
     "conv": "High",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "MANAPPURAM",
     "conv": "High",
-    "state": "NEW"
+    "state": "CONT"
    },
    {
     "s": "IDEA",
     "conv": "High",
-    "state": "NEW"
+    "state": "CONT"
    }
   ],
   "fades": [],
